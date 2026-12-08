@@ -1,5 +1,8 @@
-streamlit
+streamlit>=1.50
+plotly
 pandas
 numpy
 matplotlib
 scikit-learn
+requests
+shapely
