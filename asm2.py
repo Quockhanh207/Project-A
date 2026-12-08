@@ -49,8 +49,10 @@ try:
     from shapely.geometry import mapping, shape
 
     WEATHER_DEPS_OK = True
-except ImportError:  # pragma: no cover
+    WEATHER_ERR = ""
+except ImportError as _e:  # pragma: no cover
     WEATHER_DEPS_OK = False
+    WEATHER_ERR = str(_e)
 
 try:
     import matplotlib
@@ -70,8 +72,10 @@ try:
     from sklearn.tree import DecisionTreeClassifier
 
     ML_DEPS_OK = True
-except ImportError:  # pragma: no cover
+    ML_ERR = ""
+except ImportError as _e:  # pragma: no cover
     ML_DEPS_OK = False
+    ML_ERR = str(_e)
 
 # Chỉ được gọi st.set_page_config() một lần, ở lệnh Streamlit đầu tiên.
 st.set_page_config(
@@ -2823,7 +2827,8 @@ def render_weather():
     """Ứng dụng 2: bản đồ thời tiết theo địa giới hành chính mới."""
     st.markdown(WIDE_CSS, unsafe_allow_html=True)
     if not WEATHER_DEPS_OK:
-        st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install requests shapely`")
+        st.error("Ứng dụng này cần thêm thư viện. Hãy thêm `requests` và `shapely` vào file requirements.txt "
+                 f"(hoặc chạy `pip install requests shapely`).\n\nChi tiết lỗi: `{WEATHER_ERR}`")
         return
 
     st.title("🗺️ Bản đồ thời tiết theo địa giới hành chính mới")
@@ -3102,7 +3107,8 @@ def render_ml():
     """Ứng dụng 3: trực quan hóa mô hình học máy trên dữ liệu giá nhà."""
     st.markdown(WIDE_CSS, unsafe_allow_html=True)
     if not ML_DEPS_OK:
-        st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install matplotlib scikit-learn`")
+        st.error("Ứng dụng này cần thêm thư viện. Hãy thêm `matplotlib` và `scikit-learn` vào file requirements.txt "
+                 f"(hoặc chạy `pip install matplotlib scikit-learn`).\n\nChi tiết lỗi: `{ML_ERR}`")
         return
 
     st.title("🏠 Trực quan hóa mô hình học máy - Dữ liệu giá nhà")
