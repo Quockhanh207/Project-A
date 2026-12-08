@@ -1,5 +1,8 @@
-streamlit>=1.35
-plotly>=5.24
-pandas>=2.0
-requests>=2.31
-shapely>=2.0
+streamlit>=1.50
+plotly
+pandas
+numpy
+matplotlib
+scikit-learn
+requests
+shapely
