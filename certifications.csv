@@ -1,0 +1,16 @@
+﻿cert_id,cert_name,issuing_organization,cert_category,issue_date,expiry_date,credential_id,credential_url
+CERT001,Microsoft Excel: Advanced Excel Formulas & Functions,Udemy,Excel,02/11/2026,,UC-a34303b1-90f2-40e0-b180-87b025487833,https://ude.my/UC-a34303b1-90f2-40e0-b180-87b025487833
+CERT002,Microsoft Excel: Data Visualization w/ Excel Charts & Graphs,Udemy,Data Visualization,06/01/2026,,UC-dd8d087c-5899-45ce-bab1-f6272b146dad,https://ude.my/UC-dd8d087c-5899-45ce-bab1-f6272b146dad
+CERT003,Mastering Data Visualization: Theory and Foundations,Udemy,Data Visualization,06/01/2026,,UC-3e487ca6-ca5f-4d4f-aa94-f467002c9a59,https://ude.my/UC-3e487ca6-ca5f-4d4f-aa94-f467002c9a59
+CERT004,DAT106 - Trực quan dữ liệu cơ bản,Udemy (FPT Polytechnic),Data Visualization,06/01/2026,,UC-abfb47ac-333f-4054-8774-5fe1e7f38306,https://ude.my/UC-abfb47ac-333f-4054-8774-5fe1e7f38306
+CERT005,Workshop in Probability and Statistics,Udemy,Statistics,20/10/2025,,UC-c6e8d6c4-da1c-4363-a238-e7732266491c,https://ude.my/UC-c6e8d6c4-da1c-4363-a238-e7732266491c
+CERT006,Data Analysis Essentials Using Excel,Udemy,Data Analysis,07/11/2025,,UC-a0d4dacd-1459-4716-bb92-77a485dc252e,https://ude.my/UC-a0d4dacd-1459-4716-bb92-77a485dc252e
+CERT007,DAT105 - Phân tích dữ liệu nâng cao,Udemy (FPT Polytechnic),Data Analysis,07/01/2026,,UC-56c0b046-5548-41de-97d8-3d04f9b69653,https://ude.my/UC-56c0b046-5548-41de-97d8-3d04f9b69653
+CERT008,The Complete Power BI Practical Course 2026,Udemy,Power BI,07/01/2026,,UC-e46b3727-022b-4cc5-81c5-1bab8fb6bff8,https://ude.my/UC-e46b3727-022b-4cc5-81c5-1bab8fb6bff8
+CERT009,DAT103 - Phân tích dữ liệu cơ bản,Udemy (FPT Polytechnic),Data Analysis,07/11/2025,,UC-2251abb2-b28e-4bbd-b71c-e9743b9a15f4,https://ude.my/UC-2251abb2-b28e-4bbd-b71c-e9743b9a15f4
+CERT010,DAT107 - Câu chuyện dữ liệu,Udemy (FPT Polytechnic),Data Visualization,09/03/2026,,UC-a30e2962-5542-4438-925f-ee6394c90730,https://ude.my/UC-a30e2962-5542-4438-925f-ee6394c90730
+CERT011,DAT110 - Trực quan dữ liệu nâng cao,Udemy (FPT Polytechnic),Data Visualization,14/05/2026,,UC-bc14f860-aa08-4e6e-8d93-cb832b9cfd9b,https://ude.my/UC-bc14f860-aa08-4e6e-8d93-cb832b9cfd9b
+CERT012,DAT203 - Phân tích dữ liệu với NumPy,Udemy (FPT Polytechnic),Python,04/07/2026,,UC-eb07e0dd-533f-4703-8cc3-b81668e2d811,https://ude.my/UC-eb07e0dd-533f-4703-8cc3-b81668e2d811
+CERT013,Preprocessing Data with NumPy,Udemy,Python,18/07/2026,,UC-921c208e-6659-42ad-89c5-22482494edae,https://ude.my/UC-921c208e-6659-42ad-89c5-22482494edae
+CERT014,Business Model Innovation: Differentiate & Grow Your Company,Udemy,Business,17/09/2026,,UC-1f0f7b59-3d9c-4760-9b51-0e325cad6ad8,https://ude.my/UC-1f0f7b59-3d9c-4760-9b51-0e325cad6ad8
+CERT015,DAT204 - Kho dữ liệu,Udemy (FPT Polytechnic),Data Warehouse,02/11/2026,,UC-7fa1dc8a-00ef-4635-9839-ef87af0cc4cf,https://ude.my/UC-7fa1dc8a-00ef-4635-9839-ef87af0cc4cf

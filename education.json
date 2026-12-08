@@ -1,0 +1,122 @@
+[
+  {
+    "education_id": "EDU001",
+    "school": "FPT Polytechnic",
+    "major": "Xử lý dữ liệu",
+    "degree": "Cao đẳng",
+    "start_date": "2025-05-01",
+    "end_date": "2027-05-31",
+    "subjects": [
+      {
+        "subject_name": "Trực quan dữ liệu với Python",
+        "gpa": null,
+        "semester": "Fall 2026"
+      },
+      {
+        "subject_name": "Kho dữ liệu",
+        "gpa": null,
+        "semester": "Fall 2026"
+      },
+      {
+        "subject_name": "Khởi sự doanh nghiệp",
+        "gpa": 3.75,
+        "semester": "Fall 2026"
+      },
+      {
+        "subject_name": "Phân tích dữ liệu với Pandas",
+        "gpa": 4.0,
+        "semester": "Fall 2026"
+      },
+      {
+        "subject_name": "Lập trình Python",
+        "gpa": 4.0,
+        "semester": "Summer 2026"
+      },
+      {
+        "subject_name": "Dự án 1 (XLDL)",
+        "gpa": 3.75,
+        "semester": "Summer 2026"
+      },
+      {
+        "subject_name": "Phân tích dữ liệu với NumPy",
+        "gpa": 3.75,
+        "semester": "Summer 2026"
+      },
+      {
+        "subject_name": "SQL Nâng cao",
+        "gpa": 4.0,
+        "semester": "Summer 2026"
+      },
+      {
+        "subject_name": "Trực quan dữ liệu nâng cao",
+        "gpa": 3.25,
+        "semester": "Summer 2026"
+      },
+      {
+        "subject_name": "Dự án mẫu (XLDL)",
+        "gpa": 4.0,
+        "semester": "Spring 2026"
+      },
+      {
+        "subject_name": "Câu chuyện dữ liệu",
+        "gpa": 4.0,
+        "semester": "Spring 2026"
+      },
+      {
+        "subject_name": "Trực quan dữ liệu cơ bản",
+        "gpa": 3.25,
+        "semester": "Spring 2026"
+      },
+      {
+        "subject_name": "Phân tích dữ liệu nâng cao",
+        "gpa": 3.75,
+        "semester": "Spring 2026"
+      },
+      {
+        "subject_name": "Giáo dục quốc phòng và an ninh",
+        "gpa": 3.25,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "Phân tích dữ liệu cơ bản",
+        "gpa": 3.75,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "SQL Cơ bản",
+        "gpa": 4.0,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "Nhập môn lập trình",
+        "gpa": 4.0,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "Xác suất và thống kê",
+        "gpa": 3.5,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "Nhập môn xử lý dữ liệu",
+        "gpa": 3.5,
+        "semester": "Fall 2025"
+      },
+      {
+        "subject_name": "Nhập môn Công nghệ thông tin",
+        "gpa": 4.0,
+        "semester": "Summer 2025"
+      },
+      {
+        "subject_name": "Nhập môn lập trình",
+        "gpa": 2.5,
+        "semester": "Summer 2025"
+      },
+      {
+        "subject_name": "Tiếng Anh 2.2",
+        "gpa": 3.25,
+        "semester": "Summer 2025"
+      }
+    ]
+  }
+]
