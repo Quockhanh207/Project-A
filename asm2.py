@@ -162,8 +162,6 @@ div[data-testid="stExpander"]:hover { border-color: #1F3A5F; box-shadow: 0 4px 1
     transform: translateY(-2px); box-shadow: 0 5px 12px rgba(31, 58, 95, .18);
 }
 .stButton > button:active { transform: translateY(0) scale(.98); }
-.nav-list a { transition: padding-left .2s ease, background .2s ease, border-color .2s ease; }
-.nav-list a:hover { padding-left: 16px; }
 .fchip { animation: popIn .35s ease both; }
 button[role="tab"] { transition: color .2s ease, background .2s ease; }
 button[role="tab"]:hover { background: #E6ECF4; }
@@ -401,25 +399,39 @@ section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
 }
 /* Ẩn menu chuyển trang của Streamlit: ứng dụng chỉ còn một trang (CV), các dự án nằm ở mục 11 */
 [data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"], [data-testid="stSidebarNavSeparator"] { display: none !important; }
+.nav-list { display: flex; flex-direction: column; gap: 3px; }
 .nav-list a {
-    display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; margin-bottom: 2px;
-    border-radius: 4px; border-left: 3px solid transparent;
-    color: #1B2A41 !important; text-decoration: none !important; font-size: 14px;
+    display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 12px;
+    color: #1B2A41 !important; text-decoration: none !important; font-size: 14px; line-height: 1.35;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
 }
-.nav-list a:hover { background: #E6ECF4; border-left-color: #1F3A5F; color: #1F3A5F !important; }
-.nav-list a .nav-num { color: #7A8CA5; min-width: 1.5em; font-variant-numeric: tabular-nums; }
-.nav-list a.nav-top { font-weight: 600; }
+.nav-list a:hover {
+    background: #FFFFFF; transform: translateX(4px); box-shadow: 0 3px 10px rgba(31, 58, 95, .10);
+    color: #1F3A5F !important;
+}
+.nav-list a .nav-num {
+    flex: 0 0 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: #E3EAF4; color: #1F3A5F; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: background .2s ease, color .2s ease;
+}
+.nav-list a:hover .nav-num { background: #1F3A5F; color: #FFFFFF; }
+.nav-list a.nav-top { font-weight: 600; color: #1F3A5F !important; }
+.nav-list a.nav-top .nav-num { background: #1F3A5F; color: #D9BE8C; }
+.nav-list a.nav-top .nav-num::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #D9BE8C; }
+.nav-list .nav-sep { height: 1px; margin: 6px 10px 8px; background: linear-gradient(90deg, #DDE3EC, transparent); }
+.st-key-nav { display: flex; flex-direction: column; gap: 3px; }
 .st-key-nav button {
-    justify-content: flex-start; text-align: left; border: none; border-left: 3px solid transparent;
-    border-radius: 4px; background: transparent; box-shadow: none; padding: 6px 10px; min-height: 0;
+    justify-content: flex-start; text-align: left; border: none; border-radius: 12px; background: transparent;
+    box-shadow: none; padding: 8px 12px; min-height: 0; transition: background .2s ease, transform .2s ease;
 }
 .st-key-nav button p { text-align: left; width: 100%; font-size: 14px; }
 .st-key-nav button[kind="secondary"], .st-key-nav button[data-testid="stBaseButton-secondary"] { background: transparent; }
 .st-key-nav button[kind="secondary"]:hover, .st-key-nav button[data-testid="stBaseButton-secondary"]:hover {
-    background: #E6ECF4; border-left-color: #1F3A5F;
+    background: #FFFFFF; transform: translateX(4px); box-shadow: 0 3px 10px rgba(31, 58, 95, .10);
 }
 .st-key-nav button[kind="primary"], .st-key-nav button[data-testid="stBaseButton-primary"] {
-    background-color: #1F3A5F !important; color: #FFFFFF !important; border-left-color: #D9BE8C !important;
+    background: linear-gradient(135deg, #1F3A5F 0%, #2A4F7F 100%) !important; color: #FFFFFF !important;
+    box-shadow: inset 4px 0 0 #D9BE8C, 0 4px 12px rgba(31, 58, 95, .22) !important;
 }
 
 /* ---- Chân trang ---- */
@@ -733,7 +745,7 @@ def render_cv():
 
     def split_label(label: str):
         m = re.match(r"^(\d+)\.\s*(.*)$", label)
-        return (m.group(1) + ".", m.group(2)) if m else ("", label)
+        return (m.group(1), m.group(2)) if m else ("", label)
 
 
     with st.sidebar:
@@ -761,6 +773,7 @@ def render_cv():
                      '<a class="nav-top" href="#sec-filters" target="_self" title="Khoảng thời gian, học kỳ, '
                      'lĩnh vực dự án, công nghệ, nhóm kỹ năng, lĩnh vực chứng chỉ.">'
                      '<span class="nav-num"></span>Bộ lọc dữ liệu</a>']
+            items.append('<div class="nav-sep"></div>')
             for k, label, desc in SECTIONS:
                 num, text = split_label(label)
                 items.append(f'<a href="#sec-{k}" target="_self" title="{html.escape(desc)}">'
