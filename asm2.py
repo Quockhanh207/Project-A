@@ -423,6 +423,10 @@ section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
 }
 .st-key-nav button[kind="primary"] p, .st-key-nav button[data-testid="stBaseButton-primary"] p { font-weight: 600; }
 
+/* ---- Thanh bên: ẩn danh sách trang, Mục lục là phần chính ngay đầu thanh ---- */
+[data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"], [data-testid="stSidebarNavSeparator"] { display: none !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 1.25rem; }
+
 /* ---- Chân trang ---- */
 .cv-footer {
     margin-top: 2.5rem; padding-top: 12px; border-top: 1px solid #DDE3EC;
@@ -3923,7 +3927,13 @@ def render_ml():
 # CHẠY ỨNG DỤNG (một trang duy nhất: không có danh sách trang ở đầu thanh bên)
 # ================================================================== #
 def run_app():
-    render_cv()
+    # position="hidden": vẫn là một trang nhưng không vẽ danh sách trang ở đầu thanh bên,
+    # kể cả khi thư mục có sẵn "pages/" hoặc Streamlit tự dò trang.
+    try:
+        page = st.navigation([st.Page(render_cv, title="Hồ sơ năng lực", default=True)], position="hidden")
+        page.run()
+    except TypeError:  # Streamlit cũ chưa có tham số position: ẩn bằng CSS bên dưới
+        render_cv()
 
 
 run_app()
