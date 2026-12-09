@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-TRUNG TÂM PHÂN TÍCH DỮ LIỆU – bản gộp 3 ứng dụng Streamlit trong một file
+HỒ SƠ NĂNG LỰC (CV) – một trang duy nhất, có Mục lục ở đầu thanh bên
 
-    1. Hồ sơ năng lực (CV)      ← cv_dashboard.py
-    2. Bản đồ thời tiết         ← app.py (địa giới hành chính mới + Open-Meteo)
-    3. ML – Giá nhà             ← chart_lab_8.py (Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary;
-                                  kết quả tính trước từ house_prices.csv rồi đưa vào code)
+Các mục 1–11 là hồ sơ năng lực (cv_dashboard.py). Hai dự án được gộp vào cùng trang, thuộc nhóm "Chứng chỉ và dự án":
+    12. Bản đồ thời tiết   ← app.py (địa giới hành chính mới + Open-Meteo)
+    13. ML – Giá nhà       ← chart_lab_8.py (Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary;
+                              kết quả tính trước từ house_prices.csv rồi đưa vào code)
 
 Chạy:
     pip install streamlit plotly pandas numpy matplotlib requests shapely
@@ -16,7 +16,7 @@ Dữ liệu cần có (đặt cùng thư mục với file này; riêng CV có th
     - Thời tiết: không cần file, chỉ cần Internet (GitHub + Open-Meteo)
     - ML:        không cần file; kết quả 3 biểu đồ đã được tính trước từ house_prices.csv và nằm sẵn trong code
 
-Chuyển giữa 3 ứng dụng bằng menu ở đầu thanh bên. Mỗi ứng dụng có bộ lọc riêng, dùng chung một bộ công cụ:
+Mỗi mục có bộ lọc riêng, dùng chung một bộ công cụ:
     - Chọn nhanh khoảng thời gian (nút bấm) + chọn ngày tùy ý
     - Danh sách nhiều lựa chọn có nút "Tất cả" / "Xóa" và bộ đếm đã chọn
     - Thẻ tóm tắt các bộ lọc đang áp dụng và nút "Đặt lại"
@@ -65,7 +65,7 @@ except ImportError:  # pragma: no cover
 
 # Chỉ được gọi st.set_page_config() một lần, ở lệnh Streamlit đầu tiên.
 st.set_page_config(
-    page_title="Trung tâm phân tích dữ liệu",
+    page_title="Hồ sơ năng lực",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -122,7 +122,6 @@ section[data-testid="stSidebar"] [data-testid="stElementContainer"] { animation:
 .cv-banner-name    { animation: slideIn .7s ease .25s both; }
 .cv-banner-title   { animation: slideIn .7s ease .35s both; }
 .cv-banner-meta    { animation: slideIn .7s ease .45s both; }
-.side-brand        { animation: popIn .6s ease both; }
 
 /* Gạch chân tiêu đề mục chạy từ trái sang phải */
 .stApp [data-testid="stHeading"] h2 {
@@ -352,15 +351,12 @@ div[data-testid="stTabs"] button[role="tab"] { padding: 8px 18px; }
 
 /* ---- Thanh bên: thương hiệu + mục lục ---- */
 section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
-.side-brand { padding: 14px 14px 12px; background: #1F3A5F; border-radius: 6px; margin-bottom: 18px; }
-.side-brand-name { font-family: 'Source Serif 4', Georgia, serif; color: #FFFFFF; font-size: 18px; font-weight: 600; }
-.side-brand-role { color: #D9BE8C; font-size: 13px; margin-top: 2px; }
 .nav-title {
     font-size: 11px; letter-spacing: .16em; font-weight: 600; color: #5B6B82; text-transform: uppercase;
     margin: 14px 2px 6px;
 }
 /* ---- Mục lục: đầu mục, nút nhảy nhanh, nhóm, đường dẫn dọc có số thứ tự ---- */
-.toc-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 2px 8px; }
+.toc-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; }
 .toc-head .nav-title { margin: 0; }
 .toc-count {
     font-size: 11px; font-weight: 600; color: #1F3A5F; background: #E6ECF4; border: 1px solid #C9D3E0;
@@ -549,6 +545,10 @@ SECTIONS = [
      "Xem chi tiết một dự án: bài toán, dataset, tiền xử lý, EDA, biểu đồ, kết quả, công cụ."),
     ("tooltip", "11. Tooltip biểu đồ",
      "Các biểu đồ minh họa tooltip: phân tích kỹ năng, điểm GPA theo môn, timeline dự án."),
+    ("weather", "12. Bản đồ thời tiết",
+     "Dự án bản đồ thời tiết theo xã/phường (địa giới mới): chọn khu vực, thời gian, chỉ số; bản đồ, biểu đồ theo ngày, bảng xếp hạng."),
+    ("ml", "13. ML – Giá nhà",
+     "Dự án trực quan hóa mô hình học máy dự đoán giá nhà: Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary."),
 ]
 
 
@@ -556,7 +556,7 @@ SECTIONS = [
 SECTION_GROUPS = [
     ("Tổng quan", ["intro", "kpi"]),
     ("Học tập và năng lực", ["academic", "overview", "radar", "skilldev", "competency"]),
-    ("Chứng chỉ và dự án", ["certproj", "filter", "detail", "tooltip"]),
+    ("Chứng chỉ và dự án", ["certproj", "filter", "detail", "tooltip", "weather", "ml"]),
 ]
 
 
@@ -684,14 +684,6 @@ def render_cv():
 
 
     with st.sidebar:
-        st.markdown(
-            '<div class="side-brand">'
-            f'<div class="side-brand-name">{html.escape(str(profile.get("full_name", "")))}</div>'
-            f'<div class="side-brand-role">{html.escape(str(profile.get("job_title", "")))}</div>'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-
         st.markdown(
             '<div class="toc-head"><span class="nav-title">Mục lục</span>'
             f'<span class="toc-count">{len(SECTION_KEYS)} mục</span></div>',
@@ -2711,6 +2703,23 @@ def render_cv():
         st.markdown("[Về đầu trang](#top)")
 
 
+    # ================================================================== #
+    # MỤC 12: BẢN ĐỒ THỜI TIẾT (dự án)
+    # ================================================================== #
+    if active["weather"]:
+        st.write("")
+        render_weather()
+        st.markdown("[Về đầu trang](#top)")
+
+    # ================================================================== #
+    # MỤC 13: ML – GIÁ NHÀ (dự án)
+    # ================================================================== #
+    if active["ml"]:
+        st.write("")
+        render_ml()
+        st.markdown("[Về đầu trang](#top)")
+
+
     # ------------------------------------------------------------------ #
     # CHÂN TRANG
     # ------------------------------------------------------------------ #
@@ -2726,7 +2735,7 @@ def render_cv():
 
 
 # ================================================================== #
-# ỨNG DỤNG 2: BẢN ĐỒ THỜI TIẾT  –  từ app.py
+# MỤC 12: BẢN ĐỒ THỜI TIẾT  –  từ app.py (được gọi từ render_cv)
 # ================================================================== #
 # --------------------------------------------------------------------------
 # CẤU HÌNH
@@ -3021,13 +3030,12 @@ def make_daily_chart(daily, home_code, home_name):
 
 
 def render_weather():
-    """Ứng dụng 2: bản đồ thời tiết theo địa giới hành chính mới."""
-    st.markdown(WIDE_CSS, unsafe_allow_html=True)
+    """Mục 12: bản đồ thời tiết theo địa giới hành chính mới."""
     if not WEATHER_DEPS_OK:
         st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install requests shapely`")
         return
 
-    st.title("Bản đồ thời tiết theo địa giới hành chính mới")
+    st.header("12. Bản đồ thời tiết theo địa giới hành chính mới", anchor="sec-weather")
     st.caption("Ranh giới xã/phường sau 01/07/2025 (hai cấp: tỉnh/thành → xã/phường, không còn quận/huyện) "
                "kết hợp dữ liệu thời tiết từ 01/01/2026 đến hôm qua.")
 
@@ -3039,13 +3047,18 @@ def render_weather():
 
     yesterday = date.today() - timedelta(days=1)
 
-    # ---- Thanh bên: tạo trước các khung lọc, điền nội dung sau khi có dữ liệu ----
-    with st.sidebar:
-        st.markdown('<div class="nav-title">Bộ lọc bản đồ thời tiết</div>', unsafe_allow_html=True)
-        box_region = st.expander("Khu vực", expanded=True)
-        box_time = st.expander("Thời gian", expanded=True)
-        box_metric = st.expander("Chỉ số và hiển thị", expanded=True)
-        box_scope = st.expander("Lọc xã/phường", expanded=False)
+    # ---- Bộ lọc nằm ngay trong mục (không chiếm thanh bên): tạo trước các khung, điền nội dung sau ----
+    with st.expander("Bộ lọc bản đồ thời tiết", expanded=True):
+        _wa, _wb = st.columns(2)
+        _wc, _wd = st.columns(2)
+        box_region = _wa.container()
+        box_region.markdown("**Khu vực**")
+        box_time = _wb.container()
+        box_time.markdown("**Thời gian**")
+        box_metric = _wc.container()
+        box_metric.markdown("**Chỉ số và hiển thị**")
+        box_scope = _wd.container()
+        box_scope.markdown("**Lọc xã/phường**")
         box_foot = st.container()
 
     names = sorted(p["Name"] for p in units)
@@ -3217,7 +3230,7 @@ def render_weather():
 
 
 # ================================================================== #
-# ỨNG DỤNG 3: TRỰC QUAN HÓA MÔ HÌNH ML – GIÁ NHÀ  –  từ chart_lab_8.py
+# MỤC 13: TRỰC QUAN HÓA MÔ HÌNH ML – GIÁ NHÀ  –  từ chart_lab_8.py (được gọi từ render_cv)
 # ================================================================== #
 # Toàn bộ kết quả (ma trận nhầm lẫn, chỉ số, vùng quyết định) đã được TÍNH TRƯỚC bằng scikit-learn trên file
 # house_prices.csv rồi đưa vào biến ML_RESULTS bên dưới, nên ứng dụng chạy tức thì, không cần file CSV
@@ -3760,8 +3773,7 @@ def ml_metrics(m):
 
 
 def render_ml():
-    """Ứng dụng 3: trực quan hóa mô hình học máy trên dữ liệu giá nhà (kết quả đã tính trước)."""
-    st.markdown(WIDE_CSS, unsafe_allow_html=True)
+    """Mục 13: trực quan hóa mô hình học máy trên dữ liệu giá nhà (kết quả đã tính trước)."""
     if not ML_DEPS_OK:
         st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install matplotlib`")
         return
@@ -3769,24 +3781,22 @@ def render_ml():
     R = ML_RESULTS
     M = R["models"]
 
-    st.title("Trực quan hóa mô hình học máy - Dữ liệu giá nhà")
+    st.header("13. Trực quan hóa mô hình học máy - Dữ liệu giá nhà", anchor="sec-ml")
     st.caption("Bài toán: phân loại căn nhà **Giá cao (1)** / **Giá thấp (0)** so với giá trung vị. "
                "Biểu đồ theo Slide 8: Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary.")
 
-    # ---- Thanh bên ----
-    with st.sidebar:
-        st.markdown('<div class="nav-title">Mô hình hiển thị</div>', unsafe_allow_html=True)
+    # ---- Chọn mô hình hiển thị (nằm ngay trong mục) ----
+    with st.expander("Mô hình hiển thị", expanded=True):
         models_sel = smart_multiselect("Mô hình hiển thị", ML_MODELS, "ml_models", default=ML_MODELS,
                                        placeholder="Chọn mô hình",
                                        empty_note="Chưa chọn = không có mô hình nào")
-        with st.expander("Về kết quả", expanded=False):
-            st.caption(
-                f"Kết quả được tính trước từ `house_prices.csv`: {R['n_raw']:,} dòng ban đầu, "
-                f"{R['n_clean']:,} dòng sau làm sạch. Huấn luyện {R['n_train']:,} mẫu, kiểm tra {R['n_test']:,} mẫu. "
-                "Random Forest: 100 cây, max_depth = 16. Decision Tree: max_depth = 8.")
+        st.caption(
+            f"Kết quả được tính trước từ `house_prices.csv`: {R['n_raw']:,} dòng ban đầu, "
+            f"{R['n_clean']:,} dòng sau làm sạch. Huấn luyện {R['n_train']:,} mẫu, kiểm tra {R['n_test']:,} mẫu. "
+            "Random Forest: 100 cây, max_depth = 16. Decision Tree: max_depth = 8.")
 
     if not models_sel:
-        st.warning("Hãy chọn ít nhất một mô hình ở thanh bên.")
+        st.warning("Hãy chọn ít nhất một mô hình ở mục Mô hình hiển thị.")
         return
     models_sel = [m for m in ML_MODELS if m in models_sel]  # giữ đúng thứ tự gốc
 
@@ -3910,15 +3920,10 @@ def render_ml():
 
 
 # ================================================================== #
-# ĐIỀU HƯỚNG GIỮA 3 ỨNG DỤNG
+# CHẠY ỨNG DỤNG (một trang duy nhất: không có danh sách trang ở đầu thanh bên)
 # ================================================================== #
 def run_app():
-    pages = [
-        st.Page(render_cv, title="Hồ sơ năng lực (CV)", url_path="cv", default=True),
-        st.Page(render_weather, title="Bản đồ thời tiết", url_path="thoi-tiet"),
-        st.Page(render_ml, title="ML – Giá nhà", url_path="ml-gia-nha"),
-    ]
-    st.navigation(pages).run()
+    render_cv()
 
 
 run_app()
