@@ -422,6 +422,17 @@ section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
     border-left-color: #D9BE8C !important; box-shadow: 0 3px 8px rgba(31, 58, 95, .25) !important;
 }
 .st-key-nav button[kind="primary"] p, .st-key-nav button[data-testid="stBaseButton-primary"] p { font-weight: 600; }
+/* Căn trái chữ trong nút (ép mọi lớp bọc bên trong, vì mỗi bản Streamlit bọc nút một kiểu) */
+.st-key-nav button, .st-key-nav button > div, .st-key-nav button [data-testid="stMarkdownContainer"],
+.st-key-nav button p { justify-content: flex-start !important; text-align: left !important; }
+.st-key-nav button > div, .st-key-nav button [data-testid="stMarkdownContainer"] { width: 100%; }
+/* Nhãn nhóm không bị nút bên dưới đè: bỏ lề âm mà Streamlit đặt cho khối markdown, giữ nhãn nằm trên cùng */
+.st-key-nav [data-testid="stElementContainer"]:has(.toc-group),
+.st-key-nav [data-testid="stMarkdown"], .st-key-nav [data-testid="stMarkdownContainer"],
+.st-key-nav .stMarkdown { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.st-key-nav .toc-group { position: relative; z-index: 2; margin: 14px 4px 6px; padding-bottom: 2px; line-height: 1.4; }
+.st-key-nav [data-testid="stElementContainer"]:has(.toc-group) { z-index: 2; position: relative; }
+.st-key-nav [data-testid="stElementContainer"]:has(button) { margin-top: 0 !important; }
 
 /* ---- Thanh bên: ẩn danh sách trang, Mục lục là phần chính ngay đầu thanh ---- */
 [data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"], [data-testid="stSidebarNavSeparator"] { display: none !important; }
