@@ -3292,6 +3292,9 @@ def ml_find_data():
             f = folder / name
             if f.exists():
                 return f
+        for pattern in ("house_price*.csv", "house-price*.csv"):  # ví dụ house_prices_1.csv
+            for f in sorted(folder.glob(pattern)):
+                return f
     return None
 
 ML_NUM_COLS = ["area", "bathroom", "balcony", "floor_no", "total_floors"]
