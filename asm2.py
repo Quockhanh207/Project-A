@@ -391,9 +391,16 @@ section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
 .side-brand-name { font-family: 'Source Serif 4', Georgia, serif; color: #FFFFFF; font-size: 18px; font-weight: 600; }
 .side-brand-role { color: #D9BE8C; font-size: 13px; margin-top: 2px; }
 .nav-title {
-    font-size: 11px; letter-spacing: .16em; font-weight: 600; color: #5B6B82; text-transform: uppercase;
-    margin: 14px 2px 6px;
+    position: relative; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 600;
+    color: #1F3A5F; letter-spacing: .01em; margin: 10px 2px 12px; padding-bottom: 8px;
+    border-bottom: 1px solid #DDE3EC;
 }
+.nav-title::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; width: 44px; height: 3px;
+    background: #B08D57; border-radius: 2px;
+}
+/* Ẩn menu chuyển trang của Streamlit: ứng dụng chỉ còn một trang (CV), các dự án nằm ở mục 11 */
+[data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"], [data-testid="stSidebarNavSeparator"] { display: none !important; }
 .nav-list a {
     display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; margin-bottom: 2px;
     border-radius: 4px; border-left: 3px solid transparent;
