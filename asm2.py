@@ -1,23 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-HỒ SƠ NĂNG LỰC (CV) – một trang duy nhất, có kèm hai dự án tương tác ở mục 11
+TRUNG TÂM PHÂN TÍCH DỮ LIỆU – bản gộp 3 ứng dụng Streamlit trong một file
 
-    - Trang chính: Hồ sơ năng lực (CV)      ← cv_dashboard.py
-    - Mục 11 (thuộc phần dự án):
-        + Bản đồ thời tiết                   ← app.py (địa giới hành chính mới + Open-Meteo)
-        + ML – Giá nhà                       ← chart_lab_8.py (Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary)
+    1. Hồ sơ năng lực (CV)      ← cv_dashboard.py
+    2. Bản đồ thời tiết         ← app.py (địa giới hành chính mới + Open-Meteo)
+    3. ML – Giá nhà             ← chart_lab_8.py (Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary;
+                                  kết quả tính trước từ house_prices.csv rồi đưa vào code)
 
 Chạy:
-    pip install streamlit plotly pandas numpy matplotlib scikit-learn requests shapely
+    pip install streamlit plotly pandas numpy matplotlib requests shapely
     streamlit run app_tong_hop.py
 
 Dữ liệu cần có (đặt cùng thư mục với file này; riêng CV có thể nằm trong thư mục con "data/"):
     - CV:        profile.json, education.json, skills.csv, projects.csv, certifications.csv
     - Thời tiết: không cần file, chỉ cần Internet (GitHub + Open-Meteo)
-    - ML:        house_price.csv đặt cạnh file này (app tự nạp mỗi lần mở); nếu chưa có, tải lên một lần ở mục 11
-                 và app sẽ tự lưu lại thành house_price.csv
+    - ML:        không cần file; kết quả 3 biểu đồ đã được tính trước từ house_prices.csv và nằm sẵn trong code
 
-Mỗi phần có bộ lọc riêng, dùng chung một bộ công cụ:
+Chuyển giữa 3 ứng dụng bằng menu ở đầu thanh bên. Mỗi ứng dụng có bộ lọc riêng, dùng chung một bộ công cụ:
     - Chọn nhanh khoảng thời gian (nút bấm) + chọn ngày tùy ý
     - Danh sách nhiều lựa chọn có nút "Tất cả" / "Xóa" và bộ đếm đã chọn
     - Thẻ tóm tắt các bộ lọc đang áp dụng và nút "Đặt lại"
@@ -30,7 +29,6 @@ import json
 import math
 import re
 import textwrap
-import zlib
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -60,17 +58,6 @@ try:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from sklearn.compose import ColumnTransformer
-    from sklearn.ensemble import RandomForestClassifier
-    from sklearn.impute import SimpleImputer
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
-                                 precision_score, recall_score)
-    from sklearn.model_selection import train_test_split
-    from sklearn.pipeline import Pipeline
-    from sklearn.preprocessing import OneHotEncoder, StandardScaler
-    from sklearn.svm import SVC
-    from sklearn.tree import DecisionTreeClassifier
 
     ML_DEPS_OK = True
 except ImportError:  # pragma: no cover
@@ -169,26 +156,6 @@ button[role="tab"]:hover { background: #E6ECF4; }
 .js-plotly-plot, .stPlotlyChart { animation: fadeIn .8s ease both; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 div[role="dialog"] { animation: popIn .3s ease both; }
-
-/* ---- Thanh tìm kiếm đầu trang ---- */
-.st-key-searchbar {
-    background: linear-gradient(135deg, #EEF3FA 0%, #FFFFFF 65%); border: 1px solid #DDE3EC; border-radius: 18px;
-    padding: 20px 24px 12px; margin-bottom: 16px; box-shadow: 0 8px 26px rgba(31, 58, 95, .09);
-}
-.search-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; font-weight: 600; color: #1F3A5F; }
-.search-sub { color: #5B6B82; font-size: 13px; margin: 2px 0 10px; }
-.st-key-searchbar div[data-baseweb="input"] {
-    border-radius: 999px; border: 1.5px solid #C9D3E0; background: #FFFFFF; min-height: 52px;
-    transition: box-shadow .2s ease, border-color .2s ease;
-}
-.st-key-searchbar div[data-baseweb="input"]:focus-within { border-color: #1F3A5F; box-shadow: 0 0 0 4px rgba(31, 58, 95, .13); }
-.st-key-searchbar div[data-baseweb="base-input"] { background: transparent; }
-.st-key-searchbar input {
-    padding-left: 50px !important; font-size: 16px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 20px center;
-}
-.st-key-searchbar button { border-radius: 999px; min-height: 0; padding: 2px 10px; font-size: 13px; }
-.st-key-searchbar button p { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
     .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
@@ -384,64 +351,81 @@ div[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 6px; }
 div[data-testid="stTabs"] button[role="tab"] { padding: 8px 18px; }
 
 /* ---- Thanh bên: thương hiệu + mục lục ---- */
-section[data-testid="stSidebar"] > div:first-child { padding-top: 0; }
-[data-testid="stSidebarHeader"] { min-height: 0 !important; height: 2.2rem !important; padding: .4rem .8rem 0 !important; margin-bottom: 0 !important; }
-[data-testid="stSidebarUserContent"] { padding-top: 0 !important; }
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { gap: .55rem; }
+section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
 .side-brand { padding: 14px 14px 12px; background: #1F3A5F; border-radius: 6px; margin-bottom: 18px; }
 .side-brand-name { font-family: 'Source Serif 4', Georgia, serif; color: #FFFFFF; font-size: 18px; font-weight: 600; }
 .side-brand-role { color: #D9BE8C; font-size: 13px; margin-top: 2px; }
 .nav-title {
-    position: relative; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 600;
-    color: #1F3A5F; letter-spacing: .01em; margin: 0 2px 8px; padding-bottom: 6px;
-    border-bottom: 1px solid #DDE3EC;
+    font-size: 11px; letter-spacing: .16em; font-weight: 600; color: #5B6B82; text-transform: uppercase;
+    margin: 14px 2px 6px;
 }
-.nav-title::after {
-    content: ""; position: absolute; left: 0; bottom: -1px; width: 44px; height: 3px;
-    background: #B08D57; border-radius: 2px;
+/* ---- Mục lục: đầu mục, nút nhảy nhanh, nhóm, đường dẫn dọc có số thứ tự ---- */
+.toc-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 2px 8px; }
+.toc-head .nav-title { margin: 0; }
+.toc-count {
+    font-size: 11px; font-weight: 600; color: #1F3A5F; background: #E6ECF4; border: 1px solid #C9D3E0;
+    border-radius: 999px; padding: 1px 10px;
 }
-/* Ẩn menu chuyển trang của Streamlit: ứng dụng chỉ còn một trang (CV), các dự án nằm ở mục 11 */
-[data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"], [data-testid="stSidebarNavSeparator"] { display: none !important; }
-.nav-list { display: flex; flex-direction: column; gap: 3px; }
+.toc-quick { display: flex; gap: 6px; margin: 2px 0 10px; }
+.toc-quick a {
+    flex: 1; text-align: center; font-size: 12.5px; font-weight: 600; padding: 6px 8px; border-radius: 8px;
+    background: #FFFFFF; border: 1px solid #C9D3E0; color: #1F3A5F !important; text-decoration: none !important;
+    transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.toc-quick a:hover {
+    background: #1F3A5F; border-color: #1F3A5F; color: #FFFFFF !important;
+    transform: translateY(-1px); box-shadow: 0 4px 10px rgba(31, 58, 95, .22);
+}
+.nav-list {
+    background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 10px; padding: 2px 8px 8px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+}
+.toc-group {
+    display: flex; align-items: center; gap: 8px; margin: 12px 4px 4px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #7A8CA5;
+}
+.toc-group::after { content: ""; flex: 1; height: 1px; background: #E3E8EF; }
+.toc-items { position: relative; }
+.toc-items::before {
+    content: ""; position: absolute; left: 19px; top: 14px; bottom: 14px; width: 2px;
+    background: #E3E8EF; border-radius: 2px;
+}
 .nav-list a {
-    display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 12px;
-    color: #1B2A41 !important; text-decoration: none !important; font-size: 14px; line-height: 1.35;
-    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-}
-.nav-list a:hover {
-    background: #FFFFFF; transform: translateX(4px); box-shadow: 0 3px 10px rgba(31, 58, 95, .10);
-    color: #1F3A5F !important;
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 1px 0; border-radius: 8px;
+    color: #1B2A41 !important; text-decoration: none !important; font-size: 13.5px; line-height: 1.3;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
 }
 .nav-list a .nav-num {
-    flex: 0 0 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    background: #E3EAF4; color: #1F3A5F; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
-    transition: background .2s ease, color .2s ease;
+    position: relative; z-index: 1; flex: 0 0 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #FFFFFF; border: 2px solid #C9D3E0; color: #5B6B82;
+    font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
-.nav-list a:hover .nav-num { background: #1F3A5F; color: #FFFFFF; }
-.nav-list a.nav-top { font-weight: 600; color: #1F3A5F !important; }
-.nav-list a.nav-top .nav-num { background: #1F3A5F; color: #D9BE8C; }
-.nav-list a.nav-top .nav-num::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #D9BE8C; }
-.nav-group {
-    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7A8CA5;
-    margin: 12px 10px 4px; display: flex; align-items: center; gap: 8px;
+.nav-list a:hover { background: #EEF2F8; color: #1F3A5F !important; transform: translateX(2px); }
+.nav-list a:hover .nav-num { background: #1F3A5F; border-color: #1F3A5F; color: #FFFFFF; transform: scale(1.08); }
+/* Chế độ "Từng mục": thanh tiến độ + danh sách nút */
+.toc-progress { height: 6px; background: #E3E8EF; border-radius: 999px; overflow: hidden; margin: 2px 2px 4px; }
+.toc-progress-bar { height: 100%; background: linear-gradient(90deg, #1F3A5F, #2A7F9E); border-radius: 999px; transition: width .4s ease; }
+.toc-progress-label { font-size: 11.5px; color: #5B6B82; margin: 0 2px 8px; }
+.st-key-nav {
+    background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 10px; padding: 2px 8px 8px; gap: .15rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
 }
-.nav-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #DDE3EC, transparent); }
-.nav-list .nav-group:first-of-type { margin-top: 8px; }
-.st-key-nav .nav-group { margin-top: 10px; }
-.st-key-nav { display: flex; flex-direction: column; gap: 3px; }
 .st-key-nav button {
-    justify-content: flex-start; text-align: left; border: none; border-radius: 12px; background: transparent;
-    box-shadow: none; padding: 8px 12px; min-height: 0; transition: background .2s ease, transform .2s ease;
+    justify-content: flex-start; text-align: left; border: none; border-left: 3px solid transparent;
+    border-radius: 8px; background: transparent; box-shadow: none; padding: 6px 10px; min-height: 0;
 }
-.st-key-nav button p { text-align: left; width: 100%; font-size: 14px; }
+.st-key-nav button p { text-align: left; width: 100%; font-size: 13.5px; }
 .st-key-nav button[kind="secondary"], .st-key-nav button[data-testid="stBaseButton-secondary"] { background: transparent; }
 .st-key-nav button[kind="secondary"]:hover, .st-key-nav button[data-testid="stBaseButton-secondary"]:hover {
-    background: #FFFFFF; transform: translateX(4px); box-shadow: 0 3px 10px rgba(31, 58, 95, .10);
+    background: #EEF2F8; border-left-color: #1F3A5F; transform: translateX(2px) !important; box-shadow: none !important;
 }
 .st-key-nav button[kind="primary"], .st-key-nav button[data-testid="stBaseButton-primary"] {
-    background: linear-gradient(135deg, #1F3A5F 0%, #2A4F7F 100%) !important; color: #FFFFFF !important;
-    box-shadow: inset 4px 0 0 #D9BE8C, 0 4px 12px rgba(31, 58, 95, .22) !important;
+    background: linear-gradient(135deg, #14284B 0%, #1F3A5F 100%) !important; color: #FFFFFF !important;
+    border-left-color: #D9BE8C !important; box-shadow: 0 3px 8px rgba(31, 58, 95, .25) !important;
 }
+.st-key-nav button[kind="primary"] p, .st-key-nav button[data-testid="stBaseButton-primary"] p { font-weight: 600; }
 
 /* ---- Chân trang ---- */
 .cv-footer {
@@ -532,74 +516,6 @@ def md_table(headers, rows) -> str:
     return "\n".join(lines)
 
 
-# Ảnh minh họa tự tạo theo chủ đề dự án (dùng khi chưa có ảnh thật trong thư mục images/).
-# Số liệu trong hình là dữ liệu mô phỏng để minh họa bố cục dashboard, không phải kết quả thật của dự án.
-ILLUSTRATION_TOPICS = {
-    "racing": dict(
-        kw=("f1", "openf1", "đua", "formula"), label="Phân tích hiệu suất đội đua F1",
-        left="Điểm theo đội đua", cats=["Red Bull", "Mercedes", "Ferrari", "McLaren", "Aston Martin"], lo=120, hi=430,
-        right="Thời gian vòng đua trung bình theo chặng (giây)", xs=[f"Chặng {i}" for i in range(1, 9)],
-        base=92.0, trend=-0.03, noise=1.4),
-    "retail": dict(
-        kw=("walmart", "siêu thị", "bán lẻ", "retail"), label="Phân tích bán hàng chuỗi bán lẻ",
-        left="Doanh thu theo bang (triệu USD)", cats=["Texas", "California", "Florida", "New York", "Illinois"], lo=300, hi=950,
-        right="Doanh số theo tháng (triệu USD)", xs=["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
-        base=620.0, trend=0.35, noise=35),
-    "supplement": dict(
-        kw=("thực phẩm", "bổ sung", "phân phối", "supplement"), label="Phân tích bán hàng và vận hành nhà phân phối",
-        left="Doanh thu theo nhóm sản phẩm", cats=["Protein", "Vitamin", "Khoáng chất", "Collagen", "Khác"], lo=80, hi=360,
-        right="Doanh thu theo quý (triệu đồng)", xs=["Q1/20", "Q2/20", "Q3/20", "Q4/20", "Q1/21", "Q2/21", "Q3/21", "Q4/21"],
-        base=450.0, trend=0.5, noise=40),
-    "housing": dict(
-        kw=("giá nhà", "house", "bất động sản"), label="Phân tích giá nhà",
-        left="Giá trung vị theo khu vực", cats=["Khu A", "Khu B", "Khu C", "Khu D", "Khu E"], lo=40, hi=160,
-        right="Giá trung bình theo năm", xs=[str(y) for y in range(2016, 2025)],
-        base=70.0, trend=0.6, noise=4),
-    "weather": dict(
-        kw=("thời tiết", "weather", "khí hậu"), label="Phân tích thời tiết",
-        left="Lượng mưa theo khu vực (mm)", cats=["Khu 1", "Khu 2", "Khu 3", "Khu 4", "Khu 5"], lo=40, hi=260,
-        right="Nhiệt độ trung bình theo tháng (°C)", xs=["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
-        base=24.0, trend=0.15, noise=2.2),
-    "generic": dict(
-        kw=(), label="Phân tích dữ liệu",
-        left="So sánh theo nhóm", cats=["Nhóm 1", "Nhóm 2", "Nhóm 3", "Nhóm 4", "Nhóm 5"], lo=30, hi=100,
-        right="Xu hướng theo thời gian", xs=[f"Kỳ {i}" for i in range(1, 9)], base=60.0, trend=0.4, noise=5),
-}
-
-
-def illustration_topic(text: str) -> str:
-    t = str(text).lower()
-    for key, cfg in ILLUSTRATION_TOPICS.items():
-        if any(k in t for k in cfg["kw"]):
-            return key
-    return "generic"
-
-
-def make_illustration(key: str, text: str, height: int = 320):
-    """Dashboard minh họa (cột + đường) theo chủ đề suy ra từ tên, mô tả, công nghệ của dự án."""
-    cfg = ILLUSTRATION_TOPICS[illustration_topic(text)]
-    rng = np.random.default_rng(zlib.crc32(str(key).encode()))
-    vals = np.sort(rng.integers(cfg["lo"], cfg["hi"], len(cfg["cats"])))
-    n = len(cfg["xs"])
-    line = cfg["base"] * (1 + cfg["trend"] * np.linspace(0, 1, n)) + rng.normal(0, cfg["noise"], n)
-
-    fig = make_subplots(rows=1, cols=2, column_widths=[0.42, 0.58], horizontal_spacing=0.12,
-                        subplot_titles=(cfg["left"], cfg["right"]))
-    fig.add_trace(go.Bar(x=vals, y=cfg["cats"], orientation="h", marker_color=[NAVY, TEAL, GOLD, SLATE, BURGUNDY],
-                         hovertemplate="%{y}: <b>%{x}</b><extra></extra>", showlegend=False), 1, 1)
-    fig.add_trace(go.Scatter(x=cfg["xs"], y=line, mode="lines+markers", line=dict(color=TEAL, width=3),
-                             marker=dict(size=7), fill="tozeroy", fillcolor=hex_to_rgba(TEAL, 0.12),
-                             hovertemplate="%{x}: <b>%{y:.1f}</b><extra></extra>", showlegend=False), 1, 2)
-    fig.update_annotations(font_size=12)
-    fig.update_layout(
-        title=dict(text=f"Dashboard minh họa – {cfg['label']}", x=0, font_size=14), height=height,
-        margin=dict(l=10, r=10, t=70, b=30), hoverlabel=HOVER_STYLE,
-        annotations=list(fig.layout.annotations) + [dict(
-            text="Dữ liệu mô phỏng, chỉ để minh họa", xref="paper", yref="paper", x=1, y=-0.14,
-            showarrow=False, font=dict(size=10, color="#7A8CA5"), xanchor="right")])
-    return fig
-
-
 DATASETS = ["Tổng hợp", "Kinh nghiệm thực hành", "Điểm học tập (GPA)", "Mức độ dùng trong dự án"]
 COLORS = {
     "Tổng hợp": "#1F3A5F",
@@ -631,20 +547,17 @@ SECTIONS = [
      "Lọc dự án theo ngôn ngữ, công cụ, phương pháp, loại dữ liệu; có đếm số dự án sau lọc."),
     ("detail", "10. Chi tiết dự án",
      "Xem chi tiết một dự án: bài toán, dataset, tiền xử lý, EDA, biểu đồ, kết quả, công cụ."),
-    ("demo", "11. Dự án tương tác",
-     "Hai dự án chạy trực tiếp trong trang: Bản đồ thời tiết theo địa giới hành chính mới và ML – Giá nhà."),
-    ("tooltip", "12. Tooltip biểu đồ",
+    ("tooltip", "11. Tooltip biểu đồ",
      "Các biểu đồ minh họa tooltip: phân tích kỹ năng, điểm GPA theo môn, timeline dự án."),
 ]
 
 
-# Nhóm các mục trong mục lục (hiện thành tiêu đề nhỏ để dễ tìm)
-NAV_GROUPS = {
-    "intro": "Hồ sơ cá nhân", "kpi": "Hồ sơ cá nhân", "academic": "Hồ sơ cá nhân",
-    "overview": "Năng lực", "radar": "Năng lực", "skilldev": "Năng lực", "competency": "Năng lực",
-    "certproj": "Chứng chỉ và dự án", "filter": "Chứng chỉ và dự án", "detail": "Chứng chỉ và dự án",
-    "demo": "Chứng chỉ và dự án", "tooltip": "Tham khảo",
-}
+# Nhóm các mục trong Mục lục: (tên nhóm, [khóa mục]) – mỗi khóa phải có trong SECTIONS.
+SECTION_GROUPS = [
+    ("Tổng quan", ["intro", "kpi"]),
+    ("Học tập và năng lực", ["academic", "overview", "radar", "skilldev", "competency"]),
+    ("Chứng chỉ và dự án", ["certproj", "filter", "detail", "tooltip"]),
+]
 
 
 def hex_to_rgba(hex_color: str, alpha: float) -> str:
@@ -754,6 +667,10 @@ def render_cv():
     # THANH BÊN: MỤC LỤC + THIẾT LẬP
     # ------------------------------------------------------------------ #
     SECTION_KEYS = [k for k, _, _ in SECTIONS]
+    SECTION_INFO = {k: (label, desc) for k, label, desc in SECTIONS}
+    _grouped = {k for _, ks in SECTION_GROUPS for k in ks}
+    _extra = [k for k in SECTION_KEYS if k not in _grouped]  # mục chưa xếp nhóm vẫn hiện, không bị mất
+    TOC_GROUPS = SECTION_GROUPS + ([("Khác", _extra)] if _extra else [])
     st.session_state.setdefault("nav_section", SECTION_KEYS[0])
 
 
@@ -767,7 +684,19 @@ def render_cv():
 
 
     with st.sidebar:
-        st.markdown('<div class="nav-title">Mục lục</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="side-brand">'
+            f'<div class="side-brand-name">{html.escape(str(profile.get("full_name", "")))}</div>'
+            f'<div class="side-brand-role">{html.escape(str(profile.get("job_title", "")))}</div>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(
+            '<div class="toc-head"><span class="nav-title">Mục lục</span>'
+            f'<span class="toc-count">{len(SECTION_KEYS)} mục</span></div>',
+            unsafe_allow_html=True,
+        )
         _modes = ["Toàn bộ", "Từng mục"]
         _mode_help = ("Toàn bộ: hiển thị mọi mục trên một trang, bấm tên mục để cuộn tới đó. "
                       "Từng mục: mỗi lần chỉ hiển thị một mục được chọn.")
@@ -779,31 +708,41 @@ def render_cv():
                                  label_visibility="collapsed", help=_mode_help)
 
         if view_mode == "Từng mục":
+            if st.session_state["nav_section"] not in SECTION_KEYS:
+                st.session_state["nav_section"] = SECTION_KEYS[0]
             active = {k: (k == st.session_state["nav_section"]) for k in SECTION_KEYS}
+            _pos = SECTION_KEYS.index(st.session_state["nav_section"]) + 1
+            st.markdown(
+                f'<div class="toc-progress"><div class="toc-progress-bar" '
+                f'style="width:{round(_pos / len(SECTION_KEYS) * 100)}%"></div></div>'
+                f'<div class="toc-progress-label">Đang xem mục {_pos}/{len(SECTION_KEYS)}</div>',
+                unsafe_allow_html=True,
+            )
             with st.container(key="nav"):
-                _last_g = None
-                for k, label, desc in SECTIONS:
-                    if NAV_GROUPS.get(k) != _last_g:
-                        _last_g = NAV_GROUPS.get(k)
-                        st.markdown(f'<div class="nav-group">{html.escape(_last_g or "")}</div>', unsafe_allow_html=True)
-                    st.button(label, key=f"nav_{k}", on_click=go_section, args=(k,), width="stretch",
-                              type="primary" if active[k] else "secondary", help=desc)
+                for _gname, _keys in TOC_GROUPS:
+                    st.markdown(f'<div class="toc-group">{html.escape(_gname)}</div>', unsafe_allow_html=True)
+                    for k in _keys:
+                        label, desc = SECTION_INFO[k]
+                        st.button(label, key=f"nav_{k}", on_click=go_section, args=(k,), width="stretch",
+                                  type="primary" if active[k] else "secondary", help=desc)
             st.caption("Bộ lọc dữ liệu ở đầu trang áp dụng cho mọi mục.")
         else:
             active = {k: True for k in SECTION_KEYS}
-            items = ['<a class="nav-top" href="#top" target="_self"><span class="nav-num"></span>Đầu trang</a>',
-                     '<a class="nav-top" href="#sec-filters" target="_self" title="Khoảng thời gian, học kỳ, '
-                     'lĩnh vực dự án, công nghệ, nhóm kỹ năng, lĩnh vực chứng chỉ.">'
-                     '<span class="nav-num"></span>Bộ lọc dữ liệu</a>']
-            _last_g = None
-            for k, label, desc in SECTIONS:
-                if NAV_GROUPS.get(k) != _last_g:
-                    _last_g = NAV_GROUPS.get(k)
-                    items.append(f'<div class="nav-group">{html.escape(_last_g or "")}</div>')
-                num, text = split_label(label)
-                items.append(f'<a href="#sec-{k}" target="_self" title="{html.escape(desc)}">'
-                             f'<span class="nav-num">{num}</span>{html.escape(text)}</a>')
-            st.markdown('<nav class="nav-list">' + "".join(items) + "</nav>", unsafe_allow_html=True)
+            quick = ('<div class="toc-quick">'
+                     '<a href="#top" target="_self" title="Về đầu trang">Đầu trang</a>'
+                     '<a href="#sec-filters" target="_self" title="Khoảng thời gian, học kỳ, lĩnh vực dự án, '
+                     'công nghệ, nhóm kỹ năng, lĩnh vực chứng chỉ.">Bộ lọc dữ liệu</a></div>')
+            blocks = []
+            for _gname, _keys in TOC_GROUPS:
+                links = []
+                for k in _keys:
+                    label, desc = SECTION_INFO[k]
+                    num, text = split_label(label)
+                    links.append(f'<a href="#sec-{k}" target="_self" title="{html.escape(desc)}">'
+                                 f'<span class="nav-num">{num}</span><span>{html.escape(text)}</span></a>')
+                blocks.append(f'<div class="toc-group">{html.escape(_gname)}</div>'
+                              f'<div class="toc-items">{"".join(links)}</div>')
+            st.markdown(quick + '<nav class="nav-list">' + "".join(blocks) + "</nav>", unsafe_allow_html=True)
 
         st.markdown('<div class="nav-title">Thiết lập</div>', unsafe_allow_html=True)
         with st.expander("Cách tính điểm 0–100"):
@@ -832,30 +771,11 @@ def render_cv():
     # ------------------------------------------------------------------ #
     # TIÊU ĐỀ
     # ------------------------------------------------------------------ #
-    # Thanh tìm kiếm nằm ở đầu trang; kết quả được điền vào khung `search_results` khi dữ liệu đã sẵn sàng.
-    st.markdown('<div id="top"></div>', unsafe_allow_html=True)
-    search_box = st.container(key="searchbar")
-    search_results = st.container()
-    with search_box:
-        st.markdown('<div class="search-title">Tìm kiếm nhanh</div>'
-                    '<div class="search-sub">Môn học · kỹ năng · dự án · chứng chỉ · công nghệ (không cần gõ dấu)</div>',
-                    unsafe_allow_html=True)
-        search_q = st.text_input(
-            "Tìm kiếm", key="cv_search", label_visibility="collapsed",
-            placeholder="Ví dụ: python, sql, power bi, dashboard, f1…",
-        )
-        _sug = ["Python", "SQL", "Power BI", "Pandas", "Dữ liệu"]
-        _sc = st.columns(len(_sug) + 1)
-        for _c, _w in zip(_sc, _sug):
-            _c.button(_w, key=f"sg_{_w}", on_click=_set_state, args=("cv_search", _w), width="stretch")
-        _sc[-1].button("Xóa", key="sg_clear", on_click=_set_state, args=("cv_search", ""), width="stretch",
-                       disabled=not search_q)
-
     _edu0 = (load_education(str(DATA_DIR), SIG) or [{}])[0]
     _meta = " · ".join(x for x in (_edu0.get("school"), _edu0.get("major")) if x)
     _contact = " · ".join(str(x) for x in (profile.get("email"), profile.get("github_url")) if x)
     st.markdown(
-        '<div class="cv-banner">'
+        '<div class="cv-banner" id="top">'
         '<div class="cv-banner-eyebrow">Hồ sơ năng lực · Phân tích dữ liệu</div>'
         f'<div class="cv-banner-name">{html.escape(str(profile.get("full_name", "")))}</div>'
         f'<div class="cv-banner-title">{html.escape(str(profile.get("job_title", "")))}</div>'
@@ -865,6 +785,14 @@ def render_cv():
         unsafe_allow_html=True,
     )
 
+    # Thanh tìm kiếm: ô nhập đặt ở đây, kết quả được điền vào khung bên dưới sau khi dữ liệu đã sẵn sàng.
+    search_box = st.container()
+    search_results = st.container()
+    with search_box:
+        search_q = st.text_input(
+            "Tìm kiếm", key="cv_search", label_visibility="collapsed",
+            placeholder="Tìm kiếm môn học, kỹ năng, dự án, chứng chỉ, công nghệ… (không cần gõ dấu)",
+        )
 
 
     # ================================================================== #
@@ -1555,15 +1483,14 @@ def render_cv():
         c1, c2 = st.columns(2)
         with c1:
             chosen_groups = st.multiselect(
-                "Chọn nhóm kỹ năng hiển thị", groups, default=groups, key="radar_groups",
-                placeholder="Chọn nhóm kỹ năng"
+                "Chọn nhóm kỹ năng hiển thị", groups, default=groups, key="radar_groups"
             )
         with c2:
             chosen_sets = st.multiselect(
                 "Bật/tắt bộ dữ liệu để so sánh",
                 DATASETS,
                 default=["Tổng hợp", "Kinh nghiệm thực hành", "Điểm học tập (GPA)"],
-                key="radar_sets", placeholder="Chọn bộ dữ liệu",
+                key="radar_sets",
             )
 
         radar_df = skills[skills["skill_category"].isin(chosen_groups)]
@@ -1700,7 +1627,6 @@ def render_cv():
                 "Chỉ số hiển thị trên radar so sánh các nhóm",
                 ["Mức độ thường xuyên sử dụng", "Mức thành thạo tổng hợp"],
                 default=["Mức độ thường xuyên sử dụng", "Mức thành thạo tổng hợp"], key="sd_radar",
-                placeholder="Chọn chỉ số",
             )
             r1, r2 = st.columns(2)
 
@@ -2457,11 +2383,8 @@ def render_cv():
                         if p["image"]:
                             st.image(p["image"], width="stretch")
                         else:
-                            st.plotly_chart(
-                                make_illustration(p["project_id"], f"{p['name']} {p['description']} {' '.join(p['technologies'])}"),
-                                key=f"ill9_{p['project_id']}", width="stretch", theme=None)
-                            st.caption(f"Hình minh họa theo chủ đề dự án. Muốn dùng ảnh thật, thêm file "
-                                       f"`images/{p['project_id']}.png`.")
+                            st.info(f"Chưa có hình minh họa. Thêm file `images/{p['project_id']}.png` "
+                                    "(hoặc khai báo trong PROJECT_EXTRA) để hiển thị ở đây.")
         st.markdown("[Về đầu trang](#top)")
 
 
@@ -2618,11 +2541,8 @@ def render_cv():
                     for c, img in zip(cols, imgs[i : i + 2]):
                         c.image(img, width="stretch")
             else:
-                st.plotly_chart(
-                    make_illustration(pid, f"{p['name']} {p['description']} {' '.join(p['technologies'])}"),
-                    key=f"ill10_{pid}", width="stretch", theme=None)
-                st.caption(f"Hình minh họa theo chủ đề dự án. Muốn dùng ảnh thật, thêm file `images/{pid}.png` "
-                           f"(hoặc `{pid}_1.png`, `{pid}_2.png`...).")
+                st.info(f"Chưa có ảnh biểu đồ. Thêm file `images/{pid}.png` (hoặc `{pid}_1.png`, "
+                        f"`{pid}_2.png`...) để hiển thị ở đây.")
 
         # 6. Results
         with tabs[5]:
@@ -2683,41 +2603,18 @@ def render_cv():
 
 
     # ================================================================== #
-    # MỤC 11: DỰ ÁN TƯƠNG TÁC – BẢN ĐỒ THỜI TIẾT VÀ ML GIÁ NHÀ (gộp từ hai ứng dụng riêng)
+    # MỤC 11: TOOLTIP KHI TƯƠNG TÁC VỚI BIỂU ĐỒ
     # ================================================================== #
-    if active["demo"]:
-        st.write("")
-        st.header("11. Dự án tương tác: Bản đồ thời tiết và ML – Giá nhà", anchor="sec-demo")
-        st.caption("Hai dự án chạy trực tiếp ngay trong trang này. Chọn một dự án để mở: dữ liệu chỉ được tải khi bạn chọn, "
-                   "nên các mục còn lại của hồ sơ luôn mở nhanh.")
-        _demos = ["Bản đồ thời tiết", "ML – Giá nhà"]
-        if hasattr(st, "segmented_control"):
-            demo_choice = st.segmented_control("Chọn dự án", _demos, key="demo_choice", label_visibility="collapsed")
-        else:
-            demo_choice = st.radio("Chọn dự án", _demos, index=None, horizontal=True, key="demo_choice",
-                                   label_visibility="collapsed")
-        if not demo_choice:
-            st.info("Chọn “Bản đồ thời tiết” hoặc “ML – Giá nhà” ở trên để mở dự án.")
-        else:
-            demo_side, demo_main = st.columns([1, 3])
-            with demo_main:
-                if demo_choice == _demos[0]:
-                    render_weather(demo_side)
-                else:
-                    render_ml(demo_side)
-        st.markdown("[Về đầu trang](#top)")
-
-
     if active["tooltip"]:
         st.write("")
-        st.header("12. Tooltip khi tương tác với biểu đồ", anchor="sec-tooltip")
+        st.header("11. Tooltip khi tương tác với biểu đồ", anchor="sec-tooltip")
         st.caption("Rê chuột lên điểm / cột / thanh để xem tooltip. "
                    "Biểu đồ Radar (mục 5) cũng đã có tooltip: tên kỹ năng, điểm đánh giá, "
                    "mô tả kỹ năng, nhóm và số tháng kinh nghiệm.")
 
 
         # ---- 5.1 Biểu đồ phân tích dữ liệu (Plotly Express + hover_data) ---- #
-        st.subheader("12.1 Biểu đồ phân tích dữ liệu")
+        st.subheader("11.1 Biểu đồ phân tích dữ liệu")
         tab_a, tab_b = st.tabs(["Kỹ năng: kinh nghiệm vs điểm học tập", "Điểm GPA theo môn học"])
 
         with tab_a:
@@ -2779,7 +2676,7 @@ def render_cv():
             st.plotly_chart(fig_g, width="stretch", theme=None)
 
         # ---- 5.2 Biểu đồ dự án (customdata + hovertemplate) ---- #
-        st.subheader("12.2 Biểu đồ dự án")
+        st.subheader("11.2 Biểu đồ dự án")
         if proj_df.empty:
             st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở đầu trang.")
         else:
@@ -3123,13 +3020,14 @@ def make_daily_chart(daily, home_code, home_name):
 
 
 
-def render_weather(side):
-    """Dự án: bản đồ thời tiết theo địa giới hành chính mới. `side` là cột chứa các bộ lọc."""
+def render_weather():
+    """Ứng dụng 2: bản đồ thời tiết theo địa giới hành chính mới."""
+    st.markdown(WIDE_CSS, unsafe_allow_html=True)
     if not WEATHER_DEPS_OK:
         st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install requests shapely`")
         return
 
-    st.markdown("#### Bản đồ thời tiết theo địa giới hành chính mới")
+    st.title("Bản đồ thời tiết theo địa giới hành chính mới")
     st.caption("Ranh giới xã/phường sau 01/07/2025 (hai cấp: tỉnh/thành → xã/phường, không còn quận/huyện) "
                "kết hợp dữ liệu thời tiết từ 01/01/2026 đến hôm qua.")
 
@@ -3141,8 +3039,8 @@ def render_weather(side):
 
     yesterday = date.today() - timedelta(days=1)
 
-    # ---- Cột bộ lọc: tạo trước các khung lọc, điền nội dung sau khi có dữ liệu ----
-    with side:
+    # ---- Thanh bên: tạo trước các khung lọc, điền nội dung sau khi có dữ liệu ----
+    with st.sidebar:
         st.markdown('<div class="nav-title">Bộ lọc bản đồ thời tiết</div>', unsafe_allow_html=True)
         box_region = st.expander("Khu vực", expanded=True)
         box_time = st.expander("Thời gian", expanded=True)
@@ -3321,253 +3219,606 @@ def render_weather(side):
 # ================================================================== #
 # ỨNG DỤNG 3: TRỰC QUAN HÓA MÔ HÌNH ML – GIÁ NHÀ  –  từ chart_lab_8.py
 # ================================================================== #
-ML_RS = 42
-ML_DATA_NAMES = ("house_price.csv", "house_prices.csv", "house-price.csv")  # tên file được tự nhận diện
+# Toàn bộ kết quả (ma trận nhầm lẫn, chỉ số, vùng quyết định) đã được TÍNH TRƯỚC bằng scikit-learn trên file
+# house_prices.csv rồi đưa vào biến ML_RESULTS bên dưới, nên ứng dụng chạy tức thì, không cần file CSV
+# và không cần huấn luyện lại.
+#
+# Bài toán: phân loại nhà Giá cao (1) / Giá thấp (0) theo giá trung vị. Làm sạch dữ liệu -> huấn luyện trên
+# 60.000 mẫu ngẫu nhiên (random_state=42), chia 80/20 (stratify) -> đánh giá trên 12.000 mẫu kiểm tra.
+ML_RESULTS = {'n_raw': 187531,
+ 'n_clean': 171966,
+ 'median_price': 8000000.0,
+ 'label_ratio': {'1': 0.5051, '0': 0.4949},
+ 'n_train': 48000,
+ 'n_test': 12000,
+ 'models': {'Logistic Regression': {'TN': 5206,
+                                    'FP': 759,
+                                    'FN': 957,
+                                    'TP': 5078,
+                                    'Accuracy': 0.857,
+                                    'Precision': 0.87,
+                                    'Recall': 0.8414,
+                                    'F1': 0.8555},
+            'Decision Tree': {'TN': 5699,
+                              'FP': 266,
+                              'FN': 621,
+                              'TP': 5414,
+                              'Accuracy': 0.9261,
+                              'Precision': 0.9532,
+                              'Recall': 0.8971,
+                              'F1': 0.9243},
+            'Random Forest': {'TN': 5713,
+                              'FP': 252,
+                              'FN': 420,
+                              'TP': 5615,
+                              'Accuracy': 0.944,
+                              'Precision': 0.957,
+                              'Recall': 0.9304,
+                              'F1': 0.9435}},
+ 'boundary': {'x_area': [79.8, 84.7, 89.9, 95.4, 101.2, 107.5, 114.0, 121.0, 128.4, 136.3, 144.7,
+                         153.5, 162.9, 172.9, 183.5, 194.7, 206.7, 219.3, 232.8, 247.0, 262.1,
+                         278.2, 295.3, 313.3, 332.5, 352.9, 374.5, 397.5, 421.8, 447.7, 475.1,
+                         504.2, 535.1, 567.9, 602.6, 639.6, 678.7, 720.3, 764.5, 811.3, 861.0,
+                         913.7, 969.7, 1029.1, 1092.2, 1159.1, 1230.1, 1305.4, 1385.4, 1470.3,
+                         1560.3, 1655.9, 1757.4, 1865.0, 1979.3, 2100.5, 2229.2, 2365.8, 2510.7,
+                         2664.5, 2827.8, 3001.0, 3184.8, 3379.9, 3587.0, 3806.7, 4039.9, 4287.4,
+                         4550.1, 4828.8, 5124.7, 5438.6, 5771.8, 6125.4, 6500.6, 6898.8, 7321.5,
+                         7770.0, 8246.0, 8751.2],
+              'y_bath': [0.519, 0.645, 0.771, 0.897, 1.023, 1.149, 1.275, 1.401, 1.527, 1.654, 1.78,
+                         1.906, 2.032, 2.158, 2.284, 2.41, 2.536, 2.662, 2.789, 2.915, 3.041, 3.167,
+                         3.293, 3.419, 3.545, 3.671, 3.797, 3.924, 4.05, 4.176, 4.302, 4.428, 4.554,
+                         4.68, 4.806, 4.932, 5.059, 5.185, 5.311, 5.437, 5.563, 5.689, 5.815, 5.941,
+                         6.068, 6.194, 6.32, 6.446, 6.572, 6.698, 6.824, 6.95, 7.076, 7.203, 7.329,
+                         7.455, 7.581, 7.707, 7.833, 7.959, 8.085, 8.211, 8.338, 8.464, 8.59, 8.716,
+                         8.842, 8.968, 9.094, 9.22, 9.346, 9.473, 9.599, 9.725, 9.851, 9.977,
+                         10.103, 10.229, 10.355, 10.481],
+              'points': {'area': [600.0, 1602.0, 1450.0, 1000.0, 420.0, 1760.0, 1600.0, 110.0,
+                                  3600.0, 1017.0, 380.0, 1500.0, 1140.0, 2400.0, 1073.0, 770.0,
+                                  1250.0, 500.0, 700.0, 650.0, 1400.0, 615.0, 562.0, 888.0, 1830.0,
+                                  956.0, 1500.0, 1106.0, 1450.0, 1180.0, 1322.0, 1850.0, 1255.0,
+                                  1300.0, 615.0, 1733.0, 1200.0, 1450.0, 950.0, 1200.0, 740.0,
+                                  2358.0, 900.0, 175.0, 200.0, 1060.0, 1707.0, 1332.0, 1032.0,
+                                  2115.0, 115.0, 960.0, 1850.0, 900.0, 905.0, 3100.0, 900.0, 1500.0,
+                                  1450.0, 850.0, 900.0, 1755.0, 1400.0, 1250.0, 1400.0, 2525.0,
+                                  565.0, 774.0, 800.0, 218.0, 1510.0, 805.0, 1332.0, 1349.0, 1700.0,
+                                  2550.0, 1450.0, 1115.0, 1100.0, 890.0, 1435.0, 1435.0, 1760.0,
+                                  1100.0, 1160.0, 540.0, 1600.0, 1332.0, 1000.0, 1300.0, 1165.0,
+                                  500.0, 740.0, 600.0, 1550.0, 1750.0, 880.0, 1100.0, 2000.0,
+                                  1000.0, 770.0, 1195.0, 2136.0, 2500.0, 950.0, 960.0, 140.0, 770.0,
+                                  575.0, 1400.0, 1060.0, 3400.0, 1705.0, 880.0, 1416.0, 1065.0,
+                                  1950.0, 2100.0, 1100.0, 180.0, 1020.0, 1300.0, 1366.0, 914.0,
+                                  780.0, 1081.0, 1920.0, 1250.0, 1060.0, 1800.0, 925.0, 400.0,
+                                  1323.0, 850.0, 750.0, 1700.0, 1950.0, 1140.0, 1435.0, 1180.0,
+                                  700.0, 740.0, 558.0, 1950.0, 980.0, 1300.0, 1350.0, 900.0, 1081.0,
+                                  500.0, 3200.0, 1590.0, 1831.0, 140.0, 1415.0, 1300.0, 1000.0,
+                                  712.0, 1760.0, 500.0, 1920.0, 930.0, 1150.0, 675.0, 715.0, 1530.0,
+                                  1332.0, 1000.0, 1450.0, 850.0, 1114.0, 1860.0, 6350.0, 1716.0,
+                                  980.0, 875.0, 1435.0, 1720.0, 1350.0, 2050.0, 2600.0, 1087.0,
+                                  1100.0, 1675.0, 490.0, 240.0, 1062.0, 780.0, 1450.0, 1950.0,
+                                  900.0, 1925.0, 400.0, 140.0, 900.0, 980.0, 1300.0, 725.0, 1235.0,
+                                  1471.0, 680.0, 475.0, 110.0, 1180.0, 2027.0, 1700.0, 1500.0,
+                                  900.0, 700.0, 131.0, 133.0, 1600.0, 891.0, 400.0, 862.0, 700.0,
+                                  1323.0, 2550.0, 673.0, 1136.0, 1190.0, 650.0, 700.0, 180.0, 950.0,
+                                  800.0, 966.0, 140.0, 1551.0, 1350.0, 1000.0, 1400.0, 495.0,
+                                  1000.0, 890.0, 700.0, 2895.0, 975.0, 1500.0, 1322.0, 1276.0,
+                                  1400.0, 650.0, 410.0, 765.0, 900.0, 900.0, 900.0, 1140.0, 175.0,
+                                  1525.0, 875.0, 129.0, 1285.0, 1435.0, 1400.0, 1173.0, 1887.0,
+                                  1950.0, 1600.0, 500.0, 2050.0, 615.0, 1060.0, 475.0, 1332.0,
+                                  1150.0, 915.0, 900.0, 1605.0, 400.0, 680.0, 615.0, 1100.0, 1400.0,
+                                  180.0, 700.0, 1210.0, 718.0, 1390.0, 1675.0, 2700.0, 1500.0,
+                                  1044.0, 760.0, 1400.0, 890.0, 1086.0, 1180.0, 240.0, 900.0,
+                                  1081.0, 4734.0, 1790.0, 275.0, 500.0, 988.0, 1276.0, 1173.0,
+                                  688.0, 2440.0, 1095.0, 370.0, 1349.0, 630.0, 600.0, 862.0, 1366.0,
+                                  850.0, 1500.0, 1700.0, 1500.0, 950.0, 1058.0, 2027.0, 498.0,
+                                  615.0, 1030.0, 1951.0, 1100.0, 850.0, 795.0, 850.0, 770.0, 1400.0,
+                                  900.0, 960.0, 1173.0, 1300.0, 2232.0, 700.0, 1266.0, 1400.0,
+                                  1300.0, 1000.0, 1000.0, 1500.0, 1700.0, 1100.0, 175.0, 1800.0,
+                                  1850.0, 950.0, 1850.0, 4583.0, 1898.0, 975.0, 880.0, 150.0, 169.0,
+                                  1950.0, 275.0, 680.0, 1332.0, 498.0, 1700.0, 3350.0, 1400.0,
+                                  1710.0, 1000.0, 1330.0, 1000.0, 940.0, 2885.0, 1000.0, 1463.0,
+                                  1525.0, 1790.0, 737.0, 880.0, 820.0, 275.0, 776.0, 2440.0, 1173.0,
+                                  600.0, 1500.0, 900.0, 900.0, 1950.0, 750.0, 777.0, 1701.0, 1707.0,
+                                  1500.0, 1570.0, 745.0, 862.0, 1300.0, 712.0, 3440.0, 800.0,
+                                  1790.0, 1150.0, 1400.0, 1160.0, 1439.0, 1349.0, 1050.0, 2700.0],
+                         'bathroom': [2.018, 2.938, 3.045, 2.056, 0.883, 3.922, 3.008, 1.981, 3.999,
+                                      1.949, 1.053, 3.047, 2.004, 5.068, 2.028, 1.948, 2.022, 0.942,
+                                      2.053, 0.997, 1.989, 1.959, 1.073, 2.991, 2.974, 1.979, 3.032,
+                                      2.022, 3.025, 2.026, 2.128, 2.976, 1.969, 1.951, 1.037, 3.068,
+                                      2.993, 2.95, 1.951, 2.039, 2.045, 4.033, 1.96, 3.014, 2.007,
+                                      2.013, 4.052, 2.013, 2.041, 5.004, 2.017, 2.038, 2.913, 1.981,
+                                      2.972, 3.962, 1.983, 2.09, 2.948, 2.058, 1.899, 2.98, 2.01,
+                                      2.035, 2.043, 3.048, 1.979, 0.972, 2.051, 2.989, 2.923, 1.932,
+                                      1.945, 3.03, 4.009, 3.041, 2.974, 2.01, 2.038, 1.981, 3.027,
+                                      2.96, 3.978, 1.977, 1.928, 1.029, 2.972, 2.001, 3.029, 2.027,
+                                      2.04, 0.994, 1.975, 1.995, 2.899, 2.913, 1.921, 1.94, 3.024,
+                                      2.946, 1.977, 2.078, 4.979, 4.044, 1.944, 1.988, 1.943, 1.98,
+                                      1.05, 2.896, 2.026, 10.014, 2.964, 1.913, 2.004, 1.968, 2.014,
+                                      3.001, 2.096, 2.986, 1.939, 3.011, 2.013, 2.082, 1.05, 2.021,
+                                      3.088, 1.929, 1.962, 1.944, 2.977, 0.917, 3.038, 1.987, 1.912,
+                                      3.939, 3.019, 2.05, 2.12, 2.175, 1.025, 1.941, 1.872, 3.016,
+                                      1.951, 1.975, 1.963, 1.992, 2.064, 1.009, 3.99, 2.938, 2.9,
+                                      1.971, 2.997, 2.106, 2.008, 2.059, 3.97, 0.929, 2.942, 1.956,
+                                      3.128, 1.951, 1.05, 1.946, 2.056, 3.023, 2.991, 1.998, 1.961,
+                                      3.027, 4.973, 2.926, 2.923, 2.01, 3.095, 3.01, 1.993, 1.017,
+                                      4.078, 2.013, 1.975, 3.066, 2.026, 3.092, 3.011, 1.927, 2.918,
+                                      3.099, 2.103, 2.989, 0.977, 3.088, 1.934, 1.946, 3.039, 1.976,
+                                      2.0, 2.99, 1.02, 1.084, 3.005, 2.039, 3.877, 2.997, 2.949,
+                                      1.927, 1.947, 1.98, 3.055, 2.92, 2.002, 0.971, 1.98, 2.06,
+                                      3.032, 3.08, 1.991, 2.958, 1.987, 2.015, 2.011, 2.935, 2.005,
+                                      2.014, 2.151, 2.113, 1.949, 1.983, 1.912, 2.965, 2.019, 2.072,
+                                      1.956, 1.961, 3.871, 1.99, 3.936, 1.968, 1.947, 1.994, 0.895,
+                                      0.912, 2.128, 1.923, 1.934, 2.11, 2.174, 2.93, 3.978, 2.02,
+                                      2.104, 1.941, 1.985, 2.047, 2.026, 2.977, 2.992, 1.918, 0.986,
+                                      2.984, 1.014, 1.967, 1.028, 2.061, 2.009, 2.021, 2.003, 3.0,
+                                      0.957, 2.019, 0.994, 3.126, 2.094, 3.023, 1.954, 1.933, 2.071,
+                                      2.016, 3.029, 4.895, 4.056, 2.027, 1.933, 1.972, 2.016, 3.003,
+                                      1.982, 2.994, 1.985, 2.009, 5.088, 2.846, 3.986, 2.011, 2.018,
+                                      1.978, 1.895, 2.02, 4.104, 1.908, 1.052, 2.98, 0.996, 7.937,
+                                      1.98, 2.078, 2.035, 4.104, 3.071, 2.026, 2.105, 3.026, 4.05,
+                                      0.982, 1.004, 1.958, 3.059, 1.929, 2.047, 1.989, 2.07, 2.045,
+                                      2.109, 2.044, 1.906, 1.996, 1.93, 3.969, 2.091, 3.038, 1.958,
+                                      1.939, 2.002, 1.927, 2.96, 4.019, 2.069, 3.037, 2.863, 3.018,
+                                      2.004, 3.025, 5.097, 2.876, 1.965, 2.035, 2.905, 2.089, 2.022,
+                                      4.051, 0.966, 2.049, 1.064, 3.014, 4.014, 2.016, 2.948, 1.991,
+                                      1.991, 3.023, 2.06, 3.936, 1.992, 2.089, 3.955, 2.951, 2.012,
+                                      2.051, 2.001, 4.08, 2.051, 4.051, 2.033, 2.14, 1.988, 1.88,
+                                      2.096, 2.973, 2.006, 2.079, 3.904, 3.925, 3.904, 2.952, 2.026,
+                                      3.031, 3.017, 1.915, 4.861, 2.003, 2.972, 2.028, 2.042, 2.008,
+                                      3.046, 3.014, 3.032, 4.958],
+                         'label': [0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0,
+                                   0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1,
+                                   0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+                                   0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1,
+                                   1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1,
+                                   0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0,
+                                   1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1,
+                                   1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0,
+                                   0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
+                                   0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1,
+                                   0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0,
+                                   0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0,
+                                   0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1,
+                                   0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1,
+                                   0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1,
+                                   0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1,
+                                   0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1,
+                                   0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0,
+                                   0, 1, 0, 1]},
+              'grids': {'SVM (linear kernel)': ['00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111',
+                                                '11111111111111111111111111111111111111111111111111111111111111111111111111111111'],
+                        'Decision Tree (max_depth=3)': ['00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111',
+                                                        '00000000111111111111111100000000000000000000001110111111111111111111111111111111']},
+              'train_acc': {'SVM (linear kernel)': 0.7575, 'Decision Tree (max_depth=3)': 0.835}},
+ 'head': [{'area': 500.0,
+           'bathroom': 1.0,
+           'balcony': 2.0,
+           'floor_no': 10.0,
+           'total_floors': 11.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 4200000.0,
+           'expensive': 0},
+          {'area': 473.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 3.0,
+           'total_floors': 22.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 9800000.0,
+           'expensive': 1},
+          {'area': 779.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 10.0,
+           'total_floors': 29.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 14000000.0,
+           'expensive': 1},
+          {'area': 530.0,
+           'bathroom': 1.0,
+           'balcony': 1.0,
+           'floor_no': 1.0,
+           'total_floors': 3.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 2500000.0,
+           'expensive': 0},
+          {'area': 635.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 20.0,
+           'total_floors': 42.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 16000000.0,
+           'expensive': 1},
+          {'area': 680.0,
+           'bathroom': 1.0,
+           'balcony': 1.0,
+           'floor_no': 2.0,
+           'total_floors': 7.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 4500000.0,
+           'expensive': 0},
+          {'area': 550.0,
+           'bathroom': 1.0,
+           'balcony': None,
+           'floor_no': 4.0,
+           'total_floors': 5.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 1650000.0,
+           'expensive': 0},
+          {'area': 575.0,
+           'bathroom': 1.0,
+           'balcony': None,
+           'floor_no': 0.0,
+           'total_floors': 7.0,
+           'location': 'thane',
+           'Furnishing': 'Furnished',
+           'Transaction': 'Resale',
+           'price': 6000000.0,
+           'expensive': 0},
+          {'area': 600.0,
+           'bathroom': 1.0,
+           'balcony': None,
+           'floor_no': 0.0,
+           'total_floors': 2.0,
+           'location': 'thane',
+           'Furnishing': 'Furnished',
+           'Transaction': 'Resale',
+           'price': 6000000.0,
+           'expensive': 0},
+          {'area': 900.0,
+           'bathroom': 3.0,
+           'balcony': 1.0,
+           'floor_no': 3.0,
+           'total_floors': 27.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 16000000.0,
+           'expensive': 1},
+          {'area': 950.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 6.0,
+           'total_floors': 20.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 14000000.0,
+           'expensive': 1},
+          {'area': 1165.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 16.0,
+           'total_floors': 24.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 13600000.0,
+           'expensive': 1},
+          {'area': 844.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 8.0,
+           'total_floors': 20.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 13500000.0,
+           'expensive': 1},
+          {'area': 1820.0,
+           'bathroom': 4.0,
+           'balcony': 1.0,
+           'floor_no': 18.0,
+           'total_floors': 27.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 42500000.0,
+           'expensive': 1},
+          {'area': 650.0,
+           'bathroom': 1.0,
+           'balcony': None,
+           'floor_no': 2.0,
+           'total_floors': 3.0,
+           'location': 'thane',
+           'Furnishing': 'Furnished',
+           'Transaction': 'Resale',
+           'price': 7500000.0,
+           'expensive': 0},
+          {'area': 675.0,
+           'bathroom': 2.0,
+           'balcony': 1.0,
+           'floor_no': 10.0,
+           'total_floors': 16.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'New Property',
+           'price': 9000000.0,
+           'expensive': 1},
+          {'area': 647.0,
+           'bathroom': 1.0,
+           'balcony': 2.0,
+           'floor_no': 5.0,
+           'total_floors': 7.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'New Property',
+           'price': 3700000.0,
+           'expensive': 0},
+          {'area': 540.0,
+           'bathroom': 1.0,
+           'balcony': None,
+           'floor_no': 4.0,
+           'total_floors': 5.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 3500000.0,
+           'expensive': 0},
+          {'area': 600.0,
+           'bathroom': 2.0,
+           'balcony': None,
+           'floor_no': 20.0,
+           'total_floors': 28.0,
+           'location': 'thane',
+           'Furnishing': 'Unfurnished',
+           'Transaction': 'Resale',
+           'price': 9000000.0,
+           'expensive': 1},
+          {'area': 520.0,
+           'bathroom': 1.0,
+           'balcony': 1.0,
+           'floor_no': 3.0,
+           'total_floors': 3.0,
+           'location': 'thane',
+           'Furnishing': 'Semi-Furnished',
+           'Transaction': 'Resale',
+           'price': 3500000.0,
+           'expensive': 0}]}
 
-
-def ml_find_data():
-    """Tìm file dữ liệu giá nhà cạnh ứng dụng (hoặc trong thư mục data/)."""
-    for folder in (BASE_DIR, DATA_DIR, BASE_DIR / "data"):
-        for name in ML_DATA_NAMES:
-            f = folder / name
-            if f.exists():
-                return f
-        for pattern in ("house_price*.csv", "house-price*.csv"):  # ví dụ house_prices_1.csv
-            for f in sorted(folder.glob(pattern)):
-                return f
-    return None
-
-ML_NUM_COLS = ["area", "bathroom", "balcony", "floor_no", "total_floors"]
-ML_CAT_COLS = ["location", "Furnishing", "Transaction"]
-ML_MODELS = ["Logistic Regression", "Decision Tree", "Random Forest"]
+ML_MODELS = list(ML_RESULTS["models"].keys())  # Logistic Regression, Decision Tree, Random Forest
 ML_COLORS = {"Logistic Regression": "tab:blue", "Decision Tree": "tab:orange", "Random Forest": "tab:green"}
 
 
-def ml_parse_amount(s):
-    m = re.match(r"\s*([\d.]+)\s*(Lac|Cr)", str(s))
-    if not m:
-        return np.nan
-    return float(m.group(1)) * (1e5 if m.group(2) == "Lac" else 1e7)
+def ml_metrics(m):
+    """Accuracy, Precision, Recall, F1 tính từ TP/TN/FP/FN theo công thức ở Slide 8 (mục 3.3)."""
+    tp, tn, fp, fn = m["TP"], m["TN"], m["FP"], m["FN"]
+    acc = (tp + tn) / (tp + tn + fp + fn)
+    pre = tp / (tp + fp)
+    rec = tp / (tp + fn)
+    return acc, pre, rec, 2 * pre * rec / (pre + rec)
 
 
-def ml_parse_num(s):
-    m = re.match(r"\s*([\d.]+)", str(s))
-    return float(m.group(1)) if m else np.nan
-
-
-@st.cache_data(show_spinner="Đang đọc & làm sạch dữ liệu...")
-def ml_load_clean(source, mtime=0):
-    cols = ["Amount(in rupees)", "location", "Carpet Area", "Super Area", "Floor",
-            "Transaction", "Furnishing", "Bathroom", "Balcony"]
-    df = pd.read_csv(source, usecols=cols)
-    df["price"] = df["Amount(in rupees)"].map(ml_parse_amount)
-    df["area"] = df["Carpet Area"].map(ml_parse_num).fillna(df["Super Area"].map(ml_parse_num))
-    df["bathroom"] = df["Bathroom"].map(ml_parse_num)
-    df["balcony"] = df["Balcony"].map(ml_parse_num)
-    fl = df["Floor"].astype(str).str.extract(r"(\w+)\s+out of\s+(\d+)")
-    df["floor_no"] = pd.to_numeric(fl[0].replace({"Ground": 0}), errors="coerce")
-    df["total_floors"] = pd.to_numeric(fl[1], errors="coerce")
-
-    df = df.dropna(subset=["price", "area"])
-    df = df[(df["area"].between(100, 10000)) & (df["bathroom"] <= 10)]
-    df = df[df["Transaction"].isin(["Resale", "New Property"])]
-    top_loc = df["location"].value_counts().head(15).index
-    df["location"] = df["location"].where(df["location"].isin(top_loc), "other")
-    median_price = df["price"].median()
-    df["expensive"] = (df["price"] >= median_price).astype(int)
-    return df.reset_index(drop=True), median_price
-
-
-@st.cache_resource(show_spinner="Đang huấn luyện các mô hình...")
-def ml_train(_df, data_key, sample_n, test_size, n_trees, rf_depth, dt_depth, model_names):
-    """Huấn luyện các mô hình đã chọn. `data_key` đại diện cho dữ liệu đã lọc (để cache biết khi nào phải huấn luyện lại)."""
-    d = _df.sample(min(sample_n, len(_df)), random_state=ML_RS)
-    X, y = d[ML_NUM_COLS + ML_CAT_COLS], d["expensive"]
-    X_tr, X_te, y_tr, y_te = train_test_split(
-        X, y, test_size=test_size, random_state=ML_RS, stratify=y)
-    pre = ColumnTransformer([
-        ("num", Pipeline([("imp", SimpleImputer(strategy="median")),
-                          ("sc", StandardScaler())]), ML_NUM_COLS),
-        ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
-                          ("oh", OneHotEncoder(handle_unknown="ignore"))]), ML_CAT_COLS),
-    ])
-    models = {
-        "Logistic Regression": LogisticRegression(max_iter=1000),
-        "Decision Tree": DecisionTreeClassifier(max_depth=dt_depth, random_state=ML_RS),
-        "Random Forest": RandomForestClassifier(n_estimators=n_trees, max_depth=rf_depth,
-                                                n_jobs=-1, random_state=ML_RS),
-    }
-    preds, rows = {}, {}
-    for name in model_names:
-        pipe = Pipeline([("pre", pre), ("clf", models[name])]).fit(X_tr, y_tr)
-        p = pipe.predict(X_te)
-        preds[name] = p
-        rows[name] = {"Accuracy": accuracy_score(y_te, p),
-                      "Precision": precision_score(y_te, p, zero_division=0),
-                      "Recall": recall_score(y_te, p, zero_division=0),
-                      "F1": f1_score(y_te, p, zero_division=0)}
-    return pd.DataFrame(rows).T.round(4), preds, y_te.values
-
-
-def _range_mask(series, lo, hi, full_lo, full_hi):
-    """Mặt nạ lọc theo khoảng; nếu để nguyên toàn khoảng thì không lọc (giữ cả giá trị thiếu)."""
-    if (lo, hi) == (full_lo, full_hi):
-        return pd.Series(True, index=series.index)
-    return series.between(lo, hi)
-
-
-def render_ml(side):
-    """Dự án: trực quan hóa mô hình học máy trên dữ liệu giá nhà. `side` là cột chứa các bộ lọc."""
+def render_ml():
+    """Ứng dụng 3: trực quan hóa mô hình học máy trên dữ liệu giá nhà (kết quả đã tính trước)."""
+    st.markdown(WIDE_CSS, unsafe_allow_html=True)
     if not ML_DEPS_OK:
-        st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install matplotlib scikit-learn`")
+        st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install matplotlib`")
         return
 
-    st.markdown("#### Trực quan hóa mô hình học máy - Dữ liệu giá nhà")
+    R = ML_RESULTS
+    M = R["models"]
+
+    st.title("Trực quan hóa mô hình học máy - Dữ liệu giá nhà")
     st.caption("Bài toán: phân loại căn nhà **Giá cao (1)** / **Giá thấp (0)** so với giá trung vị. "
                "Biểu đồ theo Slide 8: Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary.")
 
-    # ---- Cột bộ lọc: tạo trước các khung, điền nội dung sau khi có dữ liệu ----
-    with side:
-        st.markdown('<div class="nav-title">Bộ lọc và mô hình</div>', unsafe_allow_html=True)
-        box_src = st.expander("Nguồn dữ liệu", expanded=True)
-        box_f = st.expander("Lọc căn nhà", expanded=True)
-        box_m = st.expander("Mô hình và tham số", expanded=False)
-        box_foot = st.container()
-
-    # Dữ liệu tự nạp: app tìm house_price.csv cạnh file này. Nếu chưa có, tải lên MỘT lần, app tự lưu lại
-    # thành house_price.csv để những lần mở sau không cần tải lại.
-    uploaded = box_src.file_uploader("Tải house_price.csv lên (chỉ cần làm một lần)", type="csv", key="ml_upload")
-    source, saved_now = None, False
-    if uploaded is not None:
-        target = BASE_DIR / ML_DATA_NAMES[0]
-        try:
-            if not target.exists() or target.stat().st_size != uploaded.size:
-                target.write_bytes(uploaded.getvalue())
-                saved_now = True
-            source = str(target)
-        except OSError:  # thư mục chỉ đọc (ví dụ khi triển khai): dùng thẳng file vừa tải, không lưu được
-            source = uploaded
-            box_src.warning("Không lưu được file vào thư mục ứng dụng, lần sau cần tải lại.")
-    else:
-        found = ml_find_data()
-        if found:
-            source = str(found)
-
-    if source is None:
-        st.warning("Chưa có dữ liệu. Hãy đặt file `house_price.csv` cùng thư mục với file ứng dụng, "
-                   "hoặc tải lên một lần ở khung bên trái (app sẽ tự lưu lại cho những lần mở sau).")
-        return
-    if isinstance(source, str):
-        box_src.success(f"Đang dùng file {Path(source).name}" + (" (vừa lưu, lần sau tự nạp)" if saved_now else " (tự nạp)"))
-
-    _mt = Path(source).stat().st_mtime_ns if isinstance(source, str) else 0
-    df, median_price = ml_load_clean(source, _mt)
-
-    # ---- Bộ lọc căn nhà ----
-    with box_f:
-        loc_opts = sorted(df["location"].dropna().unique())
-        furn_opts = sorted(df["Furnishing"].dropna().unique())
-        trans_opts = sorted(df["Transaction"].dropna().unique())
-        f_loc = smart_multiselect("Khu vực", loc_opts, "mlf_loc")
-        f_furn = smart_multiselect("Nội thất", furn_opts, "mlf_furn")
-        f_trans = smart_multiselect("Loại giao dịch", trans_opts, "mlf_trans")
-
-        sig = len(df)  # đổi dữ liệu thì khóa widget đổi theo, tránh giữ giá trị ngoài khoảng mới
-        a_lo, a_hi = float(df["area"].min()), float(df["area"].max())
-        f_area = st.slider("Diện tích (sqft)", a_lo, a_hi, (a_lo, a_hi), step=10.0, key=f"mlf_area_{sig}")
-        b_lo, b_hi = int(df["bathroom"].min()), int(df["bathroom"].max())
-        if b_hi > b_lo:
-            f_bath = st.slider("Số phòng tắm", b_lo, b_hi, (b_lo, b_hi), key=f"mlf_bath_{sig}")
-        else:
-            f_bath = (b_lo, b_hi)
-        p_lo, p_hi = float(df["price"].min() / 1e5), float(df["price"].max() / 1e5)
-        st.caption("Giá (đơn vị Lac = 100.000 rupee)")
-        pc1, pc2 = st.columns(2)
-        f_plo = pc1.number_input("Từ", p_lo, p_hi, p_lo, key=f"mlf_plo_{sig}", format="%.1f")
-        f_phi = pc2.number_input("Đến", p_lo, p_hi, p_hi, key=f"mlf_phi_{sig}", format="%.1f")
-
-    mask = pd.Series(True, index=df.index)
-    if f_loc:
-        mask &= df["location"].isin(f_loc)
-    if f_furn:
-        mask &= df["Furnishing"].isin(f_furn)
-    if f_trans:
-        mask &= df["Transaction"].isin(f_trans)
-    mask &= _range_mask(df["area"], f_area[0], f_area[1], a_lo, a_hi)
-    mask &= _range_mask(df["bathroom"], f_bath[0], f_bath[1], b_lo, b_hi)
-    mask &= _range_mask(df["price"] / 1e5, f_plo, f_phi, p_lo, p_hi)
-    df_f = df[mask]
-
-    # ---- Mô hình và tham số ----
-    with box_m:
+    # ---- Thanh bên ----
+    with st.sidebar:
+        st.markdown('<div class="nav-title">Mô hình hiển thị</div>', unsafe_allow_html=True)
         models_sel = smart_multiselect("Mô hình hiển thị", ML_MODELS, "ml_models", default=ML_MODELS,
-                                       placeholder="Chọn mô hình", empty_note="Chưa chọn = không có mô hình nào")
-        test_size = st.slider("Tỉ lệ tập kiểm tra", 0.1, 0.4, 0.2, 0.05, key="ml_test")
-        sample_n = st.slider("Số mẫu dùng để huấn luyện/đánh giá (giảm để chạy nhanh)",
-                             10_000, 170_000, 60_000, 10_000, key="ml_sample")
-        n_trees = st.slider("Random Forest: số cây", 20, 300, 100, 10, key="ml_trees")
-        rf_depth = st.slider("Random Forest: max_depth", 4, 25, 16, key="ml_rfd")
-        dt_depth = st.slider("Decision Tree: max_depth", 2, 20, 8, key="ml_dtd")
+                                       placeholder="Chọn mô hình",
+                                       empty_note="Chưa chọn = không có mô hình nào")
+        with st.expander("Về kết quả", expanded=False):
+            st.caption(
+                f"Kết quả được tính trước từ `house_prices.csv`: {R['n_raw']:,} dòng ban đầu, "
+                f"{R['n_clean']:,} dòng sau làm sạch. Huấn luyện {R['n_train']:,} mẫu, kiểm tra {R['n_test']:,} mẫu. "
+                "Random Forest: 100 cây, max_depth = 16. Decision Tree: max_depth = 8.")
 
-    with box_foot:
-        st.button("↺ Đặt lại bộ lọc", key="mlf_reset", on_click=reset_state, kwargs={"prefixes": ("mlf_",)},
-                  width="stretch")
+    if not models_sel:
+        st.warning("Hãy chọn ít nhất một mô hình ở thanh bên.")
+        return
+    models_sel = [m for m in ML_MODELS if m in models_sel]  # giữ đúng thứ tự gốc
 
-    # ---- Tóm tắt bộ lọc ----
-    chips = []
-    for lab, val, opts in (("Khu vực", f_loc, loc_opts), ("Nội thất", f_furn, furn_opts),
-                           ("Giao dịch", f_trans, trans_opts)):
-        if narrowed(val, opts):
-            chips.append((lab, val))
-    if (f_area[0], f_area[1]) != (a_lo, a_hi):
-        chips.append(("Diện tích", f"{f_area[0]:,.0f} – {f_area[1]:,.0f} sqft"))
-    if (f_bath[0], f_bath[1]) != (b_lo, b_hi):
-        chips.append(("Phòng tắm", f"{f_bath[0]} – {f_bath[1]}"))
-    if (f_plo, f_phi) != (p_lo, p_hi):
-        chips.append(("Giá", f"{f_plo:,.0f} – {f_phi:,.0f} Lac"))
-    st.markdown(render_chips(chips), unsafe_allow_html=True)
+    res = pd.DataFrame({n: dict(zip(["Accuracy", "Precision", "Recall", "F1"], ml_metrics(M[n])))
+                        for n in models_sel}).T
+    best = res["F1"].idxmax()
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Số mẫu sau làm sạch", f"{len(df):,}")
-    c2.metric("Số mẫu sau khi lọc", f"{len(df_f):,}", delta=f"{len(df_f) - len(df):,}" if len(df_f) != len(df) else None,
-              delta_color="off")
-    c3.metric("Giá trung vị", f"{median_price / 1e5:.0f} Lac")
-
-    # ---- Kiểm tra đủ điều kiện huấn luyện ----
-    if not models_sel:
-        st.warning("Hãy chọn ít nhất một mô hình ở mục Mô hình và tham số.")
-        return
-    counts = df_f["expensive"].value_counts()
-    if len(df_f) < 200 or counts.reindex([0, 1]).fillna(0).min() < 20:
-        st.warning(f"Chỉ còn {len(df_f):,} căn nhà sau khi lọc, hoặc một nhóm giá quá ít mẫu "
-                   "(cần tối thiểu 200 mẫu và mỗi nhóm giá cao/thấp ít nhất 20). Hãy nới bộ lọc.")
-        with st.expander("Xem dữ liệu đang lọc"):
-            st.dataframe(df_f[ML_NUM_COLS + ML_CAT_COLS + ["price", "expensive"]].head(200))
-        return
-
-    data_key = (len(df), float(df["price"].sum()), int(pd.util.hash_pandas_object(df_f.index, index=False).sum()))
-    res, preds, y_te = ml_train(df_f, data_key, sample_n, test_size, n_trees, rf_depth, dt_depth,
-                                tuple(models_sel))
-    best = res["F1"].idxmax()
+    c1.metric("Số mẫu sau làm sạch", f"{R['n_clean']:,}", help=f"Từ {R['n_raw']:,} dòng ban đầu")
+    c2.metric("Giá trung vị", f"{R['median_price'] / 1e5:.0f} Lac")
+    c3.metric("Huấn luyện / Kiểm tra", f"{R['n_train']:,} / {R['n_test']:,}")
     c4.metric("Mô hình tốt nhất (F1)", best)
 
     tab0, tab1, tab2, tab3 = st.tabs(
         ["Dữ liệu", "1. Confusion Matrix", "2. Accuracy / Precision / Recall", "3. Decision Boundary"])
 
-    # ---- Tab 0 ----
+    # ---- Tab 0: dữ liệu ----
     with tab0:
-        shown = df_f[ML_NUM_COLS + ML_CAT_COLS + ["price", "expensive"]]
-        st.dataframe(shown.head(200))
-        st.write("Tỉ lệ nhãn:", df_f["expensive"].value_counts(normalize=True).round(3).to_dict())
-        st.download_button("Tải dữ liệu đã lọc (CSV)", shown.to_csv(index=False).encode("utf-8-sig"),
-                           file_name="nha_da_loc.csv", mime="text/csv")
+        st.subheader("Dữ liệu sau khi làm sạch (20 dòng đầu)")
+        st.dataframe(pd.DataFrame(R["head"]))
+        lr = R["label_ratio"]
+        st.write(f"Tỉ lệ nhãn: Giá cao (1) = **{lr['1']:.1%}**, Giá thấp (0) = **{lr['0']:.1%}** → "
+                 "hai lớp cân bằng (vì nhãn được tạo theo giá trung vị), nên Accuracy là thước đo đáng tin cậy.")
 
-    # ---- Tab 1 ----
+    # ---- Tab 1: Confusion Matrix ----
     with tab1:
-        n_m = len(preds)
+        st.subheader("Confusion Matrix - heatmap (imshow, cmap='Blues') như Slide 8")
+        n_m = len(models_sel)
         fig, axes = plt.subplots(1, n_m, figsize=(5.4 * n_m, 4.8))
-        for ax, (name, p) in zip(np.atleast_1d(axes), preds.items()):
-            cm = confusion_matrix(y_te, p, labels=[0, 1])
+        for ax, name in zip(np.atleast_1d(axes), models_sel):
+            m = M[name]
+            cm = np.array([[m["TN"], m["FP"]], [m["FN"], m["TP"]]])  # hàng = thực tế, cột = dự đoán
             im = ax.imshow(cm, cmap="Blues", interpolation="nearest")
             ax.set_title(name)
             ax.set_xticks([0, 1]); ax.set_xticklabels(["Dự đoán: Thấp", "Dự đoán: Cao"])
@@ -3584,11 +3835,18 @@ def render_ml(side):
         st.pyplot(fig)
         plt.close(fig)
 
-        tn, fp, fn, tp = confusion_matrix(y_te, preds[best], labels=[0, 1]).ravel()
-        st.markdown(f"**{best}**: TP = {tp:,} · TN = {tn:,} · FP = {fp:,} · FN = {fn:,}")
+        st.dataframe(pd.DataFrame({n: {k: M[n][k] for k in ("TP", "TN", "FP", "FN")} for n in models_sel}).T)
+        rf, lg = M["Random Forest"], M["Logistic Regression"]
+        st.markdown(f"""
+**Nhận xét**
+- **Random Forest** dự đoán đúng nhiều nhất: TP = {rf['TP']:,}, TN = {rf['TN']:,}; chỉ sai FP = {rf['FP']:,} và FN = {rf['FN']:,}.
+- **Logistic Regression** sai nhiều nhất (FP = {lg['FP']:,}, FN = {lg['FN']:,}) vì quan hệ giữa đặc trưng và giá nhà không tuyến tính.
+- Ở cả 3 mô hình **FN > FP**: mô hình bỏ sót nhà giá cao nhiều hơn là gán nhầm nhà giá thấp thành giá cao.
+""")
 
-    # ---- Tab 2 ----
+    # ---- Tab 2: Accuracy / Precision / Recall ----
     with tab2:
+        st.subheader("Performance Metrics - so sánh các mô hình (bar chart như Slide 8)")
         metrics = ["Accuracy", "Precision", "Recall"]
         n_m = len(res)
         x = np.arange(len(metrics)); w = 0.8 / n_m
@@ -3597,8 +3855,7 @@ def render_ml(side):
             vals = res.loc[name, metrics].values
             bars = ax.bar(x + (k - (n_m - 1) / 2) * w, vals, w, label=name, color=ML_COLORS[name])
             for b, v in zip(bars, vals):
-                ax.text(b.get_x() + b.get_width() / 2, v + 0.005, f"{v:.3f}",
-                        ha="center", fontsize=9)
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.005, f"{v:.3f}", ha="center", fontsize=9)
         ax.set_xticks(x); ax.set_xticklabels(metrics)
         ax.set_ylim(0, 1.05); ax.set_ylabel("Values"); ax.set_xlabel("Metrics")
         ax.set_title(f"Performance Metrics - so sánh {n_m} mô hình")
@@ -3606,61 +3863,62 @@ def render_ml(side):
         plt.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
-        st.dataframe(res)
+
+        st.dataframe(res.round(4))
+        st.markdown("**Công thức (Slide 8):** `accuracy = (TP+TN)/(TP+TN+FP+FN)` · "
+                    "`precision = TP/(TP+FP)` · `recall = TP/(TP+FN)`")
         st.info(f"**{best}**: Accuracy {res.loc[best, 'Accuracy']:.1%}, "
-                f"Precision {res.loc[best, 'Precision']:.1%}, Recall {res.loc[best, 'Recall']:.1%}.")
+                f"Precision {res.loc[best, 'Precision']:.1%}, Recall {res.loc[best, 'Recall']:.1%}, "
+                f"F1 {res.loc[best, 'F1']:.1%}.")
+        st.markdown("""
+**Nhận xét**
+- Thứ tự chất lượng: **Random Forest > Decision Tree > Logistic Regression** ở mọi chỉ số.
+- **Precision > Recall** ở cả 3 mô hình: khi mô hình báo "giá cao" thì thường đúng, nhưng vẫn bỏ sót một phần nhà giá cao thật.
+- Random Forest cải thiện rõ nhất ở **Recall** so với một cây đơn lẻ (ít FN hơn) nhờ gộp nhiều cây.
+""")
 
-    # ---- Tab 3 ----
+    # ---- Tab 3: Decision Boundary ----
     with tab3:
-        pool = df_f.dropna(subset=["bathroom"])
-        if len(pool) < 60 or pool["expensive"].nunique() < 2:
-            st.info("Dữ liệu sau lọc quá ít (hoặc chỉ có một nhóm giá) để vẽ ranh giới quyết định.")
-        else:
-            n_pts = st.slider("Số điểm vẽ", 100, 1000, 400, 100, key="npts")
-            tree_d = st.slider("Decision Tree max_depth (biểu đồ này)", 2, 8, 3, key="bd_depth")
+        st.subheader("Decision Boundary - SVM (linear) và Decision Tree (như Slide 8, mục 4.2 và 4.3)")
+        B = R["boundary"]
+        xx, yy = np.meshgrid(np.array(B["x_area"]), np.array(B["y_bath"]))
+        P = B["points"]
+        area, bath, lab = np.array(P["area"]), np.array(P["bathroom"]), np.array(P["label"])
 
-            sub = pool.sample(min(n_pts, len(pool)), random_state=ML_RS)
-            X2 = np.column_stack([np.log10(sub["area"]), sub["bathroom"]])
-            y2 = sub["expensive"].values
-            sc2 = StandardScaler().fit(X2)
-            Xs = sc2.transform(X2)
+        fig, axes = plt.subplots(1, 2, figsize=(15, 5.5), sharey=True)
+        for ax, (name, rows) in zip(axes, B["grids"].items()):
+            Z = np.array([[int(ch) for ch in r] for r in rows])
+            ax.contourf(xx, yy, Z, levels=[-0.5, 0.5, 1.5], alpha=0.4, cmap="coolwarm", vmin=0, vmax=1)
+            ax.scatter(area, bath, c=lab, cmap="coolwarm", edgecolors="k", s=28)
+            ax.set_xscale("log")
+            ax.set_xlabel("Diện tích (sqft, thang log)")
+            ax.set_title(f"Decision Boundary - {name}\n(độ chính xác trên 400 điểm: {B['train_acc'][name]:.1%})")
+        axes[0].set_ylabel("Số phòng tắm")
+        sm = plt.cm.ScalarMappable(cmap="coolwarm"); sm.set_array([0, 1])
+        fig.colorbar(sm, ax=axes, label="Giá cao (1: Yes, 0: No)", fraction=0.025)
+        st.pyplot(fig)
+        plt.close(fig)
 
-            b_models = {
-                "SVM (linear kernel)": SVC(kernel="linear").fit(Xs, y2),
-                f"Decision Tree (max_depth={tree_d})":
-                    DecisionTreeClassifier(max_depth=tree_d, random_state=ML_RS).fit(Xs, y2),
-            }
-            xx, yy = np.meshgrid(np.linspace(Xs[:, 0].min() - .5, Xs[:, 0].max() + .5, 300),
-                                 np.linspace(Xs[:, 1].min() - .5, Xs[:, 1].max() + .5, 300))
-            grid = np.c_[xx.ravel(), yy.ravel()]
-            inv = sc2.inverse_transform(grid)
-            xx_o = (10 ** inv[:, 0]).reshape(xx.shape)
-            yy_o = inv[:, 1].reshape(yy.shape)
-            jit = np.random.default_rng(ML_RS).normal(0, 0.06, len(y2))
-
-            fig, axes = plt.subplots(1, 2, figsize=(15, 5.5), sharey=True)
-            for ax, (name, m) in zip(axes, b_models.items()):
-                Z = m.predict(grid).reshape(xx.shape)
-                ax.contourf(xx_o, yy_o, Z, alpha=0.4, cmap="coolwarm")
-                ax.scatter(sub["area"], sub["bathroom"] + jit, c=y2, cmap="coolwarm",
-                           edgecolors="k", s=28)
-                ax.set_xscale("log")
-                ax.set_xlabel("Diện tích (sqft, thang log)")
-                ax.set_title(f"Decision Boundary - {name}")
-            axes[0].set_ylabel("Số phòng tắm")
-            sm = plt.cm.ScalarMappable(cmap="coolwarm"); sm.set_array([0, 1])
-            fig.colorbar(sm, ax=axes, label="Giá cao (1: Yes, 0: No)", fraction=0.025)
-            st.pyplot(fig)
-            plt.close(fig)
-            st.caption("Chỉ dùng 2 đặc trưng nên ranh giới không tách hẳn 2 lớp "
-                       "(thiếu thông tin về thành phố).")
+        st.markdown(f"""
+**Nhận xét**
+- **SVM (linear)** chỉ tạo **một đường thẳng**; ở đây đường này gần như nằm ngang (khoảng 2-3 phòng tắm): nhà từ 3 phòng tắm trở lên được xếp vào vùng "giá cao", ít hơn thì vào vùng "giá thấp". Độ chính xác chỉ {B['train_acc']['SVM (linear kernel)']:.1%}.
+- **Decision Tree (max_depth=3)** chia bằng các **đường song song với trục**; ở đây các đường cắt gần như đều theo **diện tích** nên tạo thành các dải dọc xen kẽ, bám dữ liệu tốt hơn ({B['train_acc']['Decision Tree (max_depth=3)']:.1%}).
+- Hai mô hình cho hai dạng ranh giới khác nhau (đường thẳng so với vùng chữ nhật) trên cùng một dữ liệu.
+- Cả hai đều **không tách hẳn 2 lớp** vì chỉ dùng 2 đặc trưng; các mô hình ở tab trước dùng thêm vị trí, tình trạng nội thất... nên đạt Accuracy 86-94%.
+- Số phòng tắm là biến nguyên nên điểm được cộng thêm nhiễu nhỏ (jitter) để dễ quan sát.
+""")
 
 
 # ================================================================== #
-# KHỞI CHẠY: chỉ còn trang Hồ sơ năng lực (CV); Bản đồ thời tiết và ML nằm ở mục 11
+# ĐIỀU HƯỚNG GIỮA 3 ỨNG DỤNG
 # ================================================================== #
 def run_app():
-    render_cv()
+    pages = [
+        st.Page(render_cv, title="Hồ sơ năng lực (CV)", url_path="cv", default=True),
+        st.Page(render_weather, title="Bản đồ thời tiết", url_path="thoi-tiet"),
+        st.Page(render_ml, title="ML – Giá nhà", url_path="ml-gia-nha"),
+    ]
+    st.navigation(pages).run()
 
 
 run_app()
