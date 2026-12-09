@@ -384,13 +384,16 @@ div[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 6px; }
 div[data-testid="stTabs"] button[role="tab"] { padding: 8px 18px; }
 
 /* ---- Thanh bên: thương hiệu + mục lục ---- */
-section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
+section[data-testid="stSidebar"] > div:first-child { padding-top: 0; }
+[data-testid="stSidebarHeader"] { min-height: 0 !important; height: 2.2rem !important; padding: .4rem .8rem 0 !important; margin-bottom: 0 !important; }
+[data-testid="stSidebarUserContent"] { padding-top: 0 !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { gap: .55rem; }
 .side-brand { padding: 14px 14px 12px; background: #1F3A5F; border-radius: 6px; margin-bottom: 18px; }
 .side-brand-name { font-family: 'Source Serif 4', Georgia, serif; color: #FFFFFF; font-size: 18px; font-weight: 600; }
 .side-brand-role { color: #D9BE8C; font-size: 13px; margin-top: 2px; }
 .nav-title {
     position: relative; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 600;
-    color: #1F3A5F; letter-spacing: .01em; margin: 10px 2px 12px; padding-bottom: 8px;
+    color: #1F3A5F; letter-spacing: .01em; margin: 0 2px 8px; padding-bottom: 6px;
     border-bottom: 1px solid #DDE3EC;
 }
 .nav-title::after {
@@ -418,7 +421,13 @@ section[data-testid="stSidebar"] > div:first-child { padding-top: .5rem; }
 .nav-list a.nav-top { font-weight: 600; color: #1F3A5F !important; }
 .nav-list a.nav-top .nav-num { background: #1F3A5F; color: #D9BE8C; }
 .nav-list a.nav-top .nav-num::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #D9BE8C; }
-.nav-list .nav-sep { height: 1px; margin: 6px 10px 8px; background: linear-gradient(90deg, #DDE3EC, transparent); }
+.nav-group {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7A8CA5;
+    margin: 12px 10px 4px; display: flex; align-items: center; gap: 8px;
+}
+.nav-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #DDE3EC, transparent); }
+.nav-list .nav-group:first-of-type { margin-top: 8px; }
+.st-key-nav .nav-group { margin-top: 10px; }
 .st-key-nav { display: flex; flex-direction: column; gap: 3px; }
 .st-key-nav button {
     justify-content: flex-start; text-align: left; border: none; border-radius: 12px; background: transparent;
@@ -629,6 +638,15 @@ SECTIONS = [
 ]
 
 
+# Nhóm các mục trong mục lục (hiện thành tiêu đề nhỏ để dễ tìm)
+NAV_GROUPS = {
+    "intro": "Hồ sơ cá nhân", "kpi": "Hồ sơ cá nhân", "academic": "Hồ sơ cá nhân",
+    "overview": "Năng lực", "radar": "Năng lực", "skilldev": "Năng lực", "competency": "Năng lực",
+    "certproj": "Chứng chỉ và dự án", "filter": "Chứng chỉ và dự án", "detail": "Chứng chỉ và dự án",
+    "demo": "Chứng chỉ và dự án", "tooltip": "Tham khảo",
+}
+
+
 def hex_to_rgba(hex_color: str, alpha: float) -> str:
     h = hex_color.lstrip("#")
     r, g, b = (int(h[i : i + 2], 16) for i in (0, 2, 4))
@@ -763,7 +781,11 @@ def render_cv():
         if view_mode == "Từng mục":
             active = {k: (k == st.session_state["nav_section"]) for k in SECTION_KEYS}
             with st.container(key="nav"):
+                _last_g = None
                 for k, label, desc in SECTIONS:
+                    if NAV_GROUPS.get(k) != _last_g:
+                        _last_g = NAV_GROUPS.get(k)
+                        st.markdown(f'<div class="nav-group">{html.escape(_last_g or "")}</div>', unsafe_allow_html=True)
                     st.button(label, key=f"nav_{k}", on_click=go_section, args=(k,), width="stretch",
                               type="primary" if active[k] else "secondary", help=desc)
             st.caption("Bộ lọc dữ liệu ở đầu trang áp dụng cho mọi mục.")
@@ -773,8 +795,11 @@ def render_cv():
                      '<a class="nav-top" href="#sec-filters" target="_self" title="Khoảng thời gian, học kỳ, '
                      'lĩnh vực dự án, công nghệ, nhóm kỹ năng, lĩnh vực chứng chỉ.">'
                      '<span class="nav-num"></span>Bộ lọc dữ liệu</a>']
-            items.append('<div class="nav-sep"></div>')
+            _last_g = None
             for k, label, desc in SECTIONS:
+                if NAV_GROUPS.get(k) != _last_g:
+                    _last_g = NAV_GROUPS.get(k)
+                    items.append(f'<div class="nav-group">{html.escape(_last_g or "")}</div>')
                 num, text = split_label(label)
                 items.append(f'<a href="#sec-{k}" target="_self" title="{html.escape(desc)}">'
                              f'<span class="nav-num">{num}</span>{html.escape(text)}</a>')
@@ -1530,14 +1555,15 @@ def render_cv():
         c1, c2 = st.columns(2)
         with c1:
             chosen_groups = st.multiselect(
-                "Chọn nhóm kỹ năng hiển thị", groups, default=groups, key="radar_groups"
+                "Chọn nhóm kỹ năng hiển thị", groups, default=groups, key="radar_groups",
+                placeholder="Chọn nhóm kỹ năng"
             )
         with c2:
             chosen_sets = st.multiselect(
                 "Bật/tắt bộ dữ liệu để so sánh",
                 DATASETS,
                 default=["Tổng hợp", "Kinh nghiệm thực hành", "Điểm học tập (GPA)"],
-                key="radar_sets",
+                key="radar_sets", placeholder="Chọn bộ dữ liệu",
             )
 
         radar_df = skills[skills["skill_category"].isin(chosen_groups)]
@@ -1674,6 +1700,7 @@ def render_cv():
                 "Chỉ số hiển thị trên radar so sánh các nhóm",
                 ["Mức độ thường xuyên sử dụng", "Mức thành thạo tổng hợp"],
                 default=["Mức độ thường xuyên sử dụng", "Mức thành thạo tổng hợp"], key="sd_radar",
+                placeholder="Chọn chỉ số",
             )
             r1, r2 = st.columns(2)
 
