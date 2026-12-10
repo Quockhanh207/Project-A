@@ -2238,11 +2238,13 @@ def render_cv():
     def find_image(pid: str, custom=None):
         if custom and (BASE_DIR / custom).exists():
             return str(BASE_DIR / custom)
-        for folder in (BASE_DIR / "images", DATA_DIR / "images"):
-            for ext in ("png", "jpg", "jpeg", "webp"):
-                f = folder / f"{pid}.{ext}"
-                if f.exists():
-                    return str(f)
+        # Ảnh minh họa chủ đề dự án: images/<project_id>_cover.png (ưu tiên), hoặc images/<project_id>.png
+        for stem in (f"{pid}_cover", pid):
+            for folder in (BASE_DIR / "images", DATA_DIR / "images"):
+                for ext in ("png", "jpg", "jpeg", "webp"):
+                    f = folder / f"{stem}.{ext}"
+                    if f.exists():
+                        return str(f)
         return None
 
 
@@ -2410,7 +2412,7 @@ def render_cv():
                         if p["image"]:
                             st.image(p["image"], width="stretch")
                         else:
-                            st.info(f"Chưa có hình minh họa. Thêm file `images/{p['project_id']}.png` "
+                            st.info(f"Chưa có hình minh họa. Thêm file `images/{p['project_id']}_cover.png` "
                                     "(hoặc khai báo trong PROJECT_EXTRA) để hiển thị ở đây.")
         st.markdown("[Về đầu trang](#top)")
 
@@ -2516,7 +2518,8 @@ def render_cv():
         for folder in (BASE_DIR / "images", DATA_DIR / "images"):
             if folder.exists():
                 files += sorted(folder.glob(f"{pid}.*")) + sorted(folder.glob(f"{pid}_*.*"))
-        imgs = [str(f) for f in files if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+        imgs = [str(f) for f in files
+                if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and not f.stem.endswith("_cover")]
         return list(dict.fromkeys(imgs))
 
 
