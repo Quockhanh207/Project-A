@@ -1,0 +1,14 @@
+﻿skill_id,skill_name,skill_category,experience_months,last_used_date,related_projects
+SK001,Python,Programming Language,9,30/11/2026,"PRJ001, PRJ004, PRJ005"
+SK002,SQL,Database & Query,12,25/10/2026,
+SK003,Pandas,Data Processing,2,30/11/2026,"PRJ004, PRJ005"
+SK004,NumPy,Data Processing,4,30/11/2026,PRJ005
+SK005,Power BI,Data Visualization,10,30/10/2026,"PRJ001, PRJ002, PRJ003"
+SK006,DAX,Data Visualization,8,30/10/2026,"PRJ001, PRJ002, PRJ003"
+SK007,Data Cleaning,Data Processing,12,30/11/2026,"PRJ001, PRJ002, PRJ003, PRJ004, PRJ005"
+SK008,Statistical Analysis,Data Analysis,10,15/10/2026,"PRJ001, PRJ002, PRJ003"
+SK009,Exploratory Data Analysis (EDA),Data Analysis,8,15/10/2026,"PRJ002, PRJ003, PRJ005"
+SK010,Dashboard Design,Data Visualization,10,30/10/2026,"PRJ001, PRJ002, PRJ003"
+SK011,Machine Learning,Machine Learning,1,30/11/2026,PRJ005
+SK012,Scikit-learn,Machine Learning,1,30/11/2026,PRJ005
+SK013,Streamlit,Data Visualization,2,30/11/2026,"PRJ004, PRJ005"
