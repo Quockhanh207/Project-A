@@ -1,22 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-HỒ SƠ NĂNG LỰC (CV) – một trang duy nhất, có Mục lục ở đầu thanh bên
+HỒ SƠ NĂNG LỰC (CV) – một trang duy nhất, Mục lục và Bộ lọc dữ liệu nằm ở thanh bên trái
 
-Các mục 1–11 là hồ sơ năng lực (cv_dashboard.py). Hai dự án được gộp vào cùng trang, thuộc nhóm "Chứng chỉ và dự án":
-    12. Bản đồ thời tiết   ← app.py (địa giới hành chính mới + Open-Meteo)
-    13. ML – Giá nhà       ← chart_lab_8.py (Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary;
-                              kết quả tính trước từ house_prices.csv rồi đưa vào code)
+Dữ liệu gốc: profile.json, education.json, skills.csv, projects.csv, certifications.csv
+(đặt cùng thư mục với file này; có thể nằm trong thư mục con "data/").
+
+Hai dự án mới nằm trong chính dữ liệu gốc (projects.csv, skills.csv), nên xuất hiện ở mọi thống kê/biểu đồ:
+    PRJ004  Bản đồ tương tác thời tiết Hà Nội   → mục "Chi tiết dự án" → tab Visualization (bản đồ chạy trực tiếp)
+    PRJ005  Học máy dự đoán giá nhà             → mục "Chi tiết dự án" → tab Visualization (3 biểu đồ ML)
+Kết quả ML được tính trước từ house_prices.csv và nằm sẵn trong code (biến ML_RESULTS) nên không cần file CSV nặng.
 
 Chạy:
     pip install streamlit plotly pandas numpy matplotlib requests shapely
-    streamlit run app_tong_hop.py
+    streamlit run asm2.py
 
-Dữ liệu cần có (đặt cùng thư mục với file này; riêng CV có thể nằm trong thư mục con "data/"):
-    - CV:        profile.json, education.json, skills.csv, projects.csv, certifications.csv
-    - Thời tiết: không cần file, chỉ cần Internet (GitHub + Open-Meteo)
-    - ML:        không cần file; kết quả 3 biểu đồ đã được tính trước từ house_prices.csv và nằm sẵn trong code
-
-Mỗi mục có bộ lọc riêng, dùng chung một bộ công cụ:
+Bộ lọc dùng chung một bộ công cụ:
     - Chọn nhanh khoảng thời gian (nút bấm) + chọn ngày tùy ý
     - Danh sách nhiều lựa chọn có nút "Tất cả" / "Xóa" và bộ đếm đã chọn
     - Thẻ tóm tắt các bộ lọc đang áp dụng và nút "Đặt lại"
@@ -477,6 +475,9 @@ GROUP_META = {
     "Data Visualization": {
         "desc": "Xây dựng biểu đồ, mô hình đo lường và dashboard trực quan hóa dữ liệu.",
     },
+    "Machine Learning": {
+        "desc": "Huấn luyện, đánh giá và trực quan hóa mô hình học máy để dự đoán và phân loại.",
+    },
 }
 DEFAULT_META = {"desc": "Nhóm kỹ năng chuyên môn."}
 
@@ -493,6 +494,7 @@ SKILL_SUBJECTS = {
     "Statistical Analysis": ["Xác suất và thống kê", "Phân tích dữ liệu nâng cao"],
     "Exploratory Data Analysis (EDA)": ["Phân tích dữ liệu cơ bản", "Phân tích dữ liệu nâng cao"],
     "Dashboard Design": ["Trực quan dữ liệu nâng cao", "Câu chuyện dữ liệu"],
+    "Streamlit": ["Trực quan dữ liệu với Python"],
 }
 
 # Môn chuyên ngành (in đậm khi hiển thị). Gồm các môn gắn với kỹ năng ở trên, các môn dự án/xử lý dữ liệu,
@@ -560,10 +562,6 @@ SECTIONS = [
      "Xem chi tiết một dự án: bài toán, dataset, tiền xử lý, EDA, biểu đồ, kết quả, công cụ."),
     ("tooltip", "11. Tooltip biểu đồ",
      "Các biểu đồ minh họa tooltip: phân tích kỹ năng, điểm GPA theo môn, timeline dự án."),
-    ("weather", "12. Bản đồ thời tiết",
-     "Dự án bản đồ thời tiết theo xã/phường (địa giới mới): chọn khu vực, thời gian, chỉ số; bản đồ, biểu đồ theo ngày, bảng xếp hạng."),
-    ("ml", "13. ML – Giá nhà",
-     "Dự án trực quan hóa mô hình học máy dự đoán giá nhà: Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary."),
 ]
 
 
@@ -571,7 +569,7 @@ SECTIONS = [
 SECTION_GROUPS = [
     ("Tổng quan", ["intro", "kpi"]),
     ("Học tập và năng lực", ["academic", "overview", "radar", "skilldev", "competency"]),
-    ("Chứng chỉ và dự án", ["certproj", "filter", "detail", "tooltip", "weather", "ml"]),
+    ("Chứng chỉ và dự án", ["certproj", "filter", "detail", "tooltip"]),
 ]
 
 
@@ -593,6 +591,9 @@ SKILL_DESC = {
     "Statistical Analysis": "Dùng thống kê mô tả và suy diễn để rút ra kết luận từ dữ liệu.",
     "Exploratory Data Analysis (EDA)": "Khám phá phân phối, xu hướng và quan hệ giữa các biến trước khi phân tích sâu.",
     "Dashboard Design": "Thiết kế bố cục, chỉ số và trải nghiệm tương tác của dashboard.",
+    "Machine Learning": "Xây dựng mô hình phân loại/dự đoán từ dữ liệu và đánh giá bằng Confusion Matrix, Precision, Recall.",
+    "Scikit-learn": "Thư viện Python để huấn luyện và đánh giá mô hình học máy (Logistic Regression, Decision Tree, Random Forest).",
+    "Streamlit": "Framework Python để dựng ứng dụng dữ liệu tương tác (bộ lọc, bản đồ, biểu đồ) chạy trên web.",
 }
 
 
@@ -732,13 +733,11 @@ def render_cv():
                         label, desc = SECTION_INFO[k]
                         st.button(label, key=f"nav_{k}", on_click=go_section, args=(k,), width="stretch",
                                   type="primary" if active[k] else "secondary", help=desc)
-            st.caption("Bộ lọc dữ liệu ở đầu trang áp dụng cho mọi mục.")
+            st.caption("Bộ lọc dữ liệu bên dưới áp dụng cho mọi mục.")
         else:
             active = {k: True for k in SECTION_KEYS}
             quick = ('<div class="toc-quick">'
-                     '<a href="#top" target="_self" title="Về đầu trang">Đầu trang</a>'
-                     '<a href="#sec-filters" target="_self" title="Khoảng thời gian, học kỳ, lĩnh vực dự án, '
-                     'công nghệ, nhóm kỹ năng, lĩnh vực chứng chỉ.">Bộ lọc dữ liệu</a></div>')
+                     '<a href="#top" target="_self" title="Về đầu trang">Về đầu trang</a></div>')
             blocks = []
             for _gname, _keys in TOC_GROUPS:
                 links = []
@@ -750,6 +749,9 @@ def render_cv():
                 blocks.append(f'<div class="toc-group">{html.escape(_gname)}</div>'
                               f'<div class="toc-items">{"".join(links)}</div>')
             st.markdown(quick + '<nav class="nav-list">' + "".join(blocks) + "</nav>", unsafe_allow_html=True)
+
+        st.markdown('<div class="nav-title">Bộ lọc dữ liệu</div>', unsafe_allow_html=True)
+        filter_box = st.container()  # nội dung được điền sau khi dữ liệu đã đọc xong
 
         st.markdown('<div class="nav-title">Thiết lập</div>', unsafe_allow_html=True)
         with st.expander("Cách tính điểm 0–100"):
@@ -781,16 +783,7 @@ def render_cv():
     _edu0 = (load_education(str(DATA_DIR), SIG) or [{}])[0]
     _meta = " · ".join(x for x in (_edu0.get("school"), _edu0.get("major")) if x)
     _contact = " · ".join(str(x) for x in (profile.get("email"), profile.get("github_url")) if x)
-    st.markdown(
-        '<div class="cv-banner" id="top">'
-        '<div class="cv-banner-eyebrow">Hồ sơ năng lực · Phân tích dữ liệu</div>'
-        f'<div class="cv-banner-name">{html.escape(str(profile.get("full_name", "")))}</div>'
-        f'<div class="cv-banner-title">{html.escape(str(profile.get("job_title", "")))}</div>'
-        f'<div class="cv-banner-meta">{html.escape(_meta)}</div>'
-        f'<div class="cv-banner-meta">{html.escape(_contact)}</div>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
     # Thanh tìm kiếm: ô nhập đặt ở đây, kết quả được điền vào khung bên dưới sau khi dữ liệu đã sẵn sàng.
     search_box = st.container()
@@ -854,18 +847,16 @@ def render_cv():
     for _y in all_years:
         TIME_PRESETS[f"Năm {_y}"] = (max(dmin, dt.date(_y, 1, 1)), min(dmax, dt.date(_y, 12, 31)))
 
-    st.markdown('<div id="sec-filters"></div>', unsafe_allow_html=True)
-    with st.expander("Bộ lọc dữ liệu", expanded=True):
-        st.caption("Bộ lọc áp dụng cho KPI, thống kê học tập, biểu đồ kỹ năng, chứng chỉ và dự án bên dưới. "
+    with filter_box:  # bộ lọc nằm ở thanh bên trái, bố cục dọc
+        st.caption("Áp dụng cho KPI, thống kê học tập, biểu đồ kỹ năng, chứng chỉ và dự án. "
                    "Bấm nút để chọn nhanh, hoặc chỉnh chi tiết ở từng ô.")
 
-        fc1, fc2 = st.columns([1.25, 1.75])
-        with fc1:
+        with st.container():
             dates = date_range_filter(
                 "Khoảng thời gian", "f_dates", dmin, dmax, TIME_PRESETS,
                 help="Áp dụng cho học kỳ, dự án (giao với khoảng thời gian), chứng chỉ (ngày cấp) "
                      "và các mốc diễn biến kỹ năng.")
-        with fc2:
+        with st.container():
             st.caption("Phạm vi học kỳ")
             scope = pick_one("Học kỳ / năm học", ["Tất cả", "Theo học kỳ", "Theo năm"], "ac_scope")
             if scope == "Theo học kỳ":
@@ -879,11 +870,10 @@ def render_cv():
                 sel_sems = list(all_sems)
                 st.caption("Đang dùng tất cả học kỳ.")
 
-        g1, g2, g3, g4 = st.columns(4)
-        f_pcat = smart_multiselect("Lĩnh vực dự án", all_pcats, "f_pcat", container=g1)
-        f_tech = smart_multiselect("Công nghệ dự án", all_techs, "f_tech", container=g2)
-        f_group = smart_multiselect("Nhóm kỹ năng", all_groups, "f_group", container=g3)
-        f_ccat = smart_multiselect("Lĩnh vực chứng chỉ", all_ccats, "f_ccat", container=g4)
+        f_pcat = smart_multiselect("Lĩnh vực dự án", all_pcats, "f_pcat")
+        f_tech = smart_multiselect("Công nghệ dự án", all_techs, "f_tech")
+        f_group = smart_multiselect("Nhóm kỹ năng", all_groups, "f_group")
+        f_ccat = smart_multiselect("Lĩnh vực chứng chỉ", all_ccats, "f_ccat")
 
         _chips = []
         if isinstance(dates, (list, tuple)) and len(dates) == 2 and (dates[0], dates[1]) != (dmin, dmax):
@@ -898,7 +888,7 @@ def render_cv():
                 _chips.append((_lab, _val))
         st.markdown(render_chips(_chips), unsafe_allow_html=True)
 
-        st.button("↺ Đặt lại tất cả bộ lọc", on_click=reset_filters)
+        st.button("↺ Đặt lại tất cả bộ lọc", on_click=reset_filters, width="stretch")
         summary_slot = st.empty()
 
     # ---- Áp dụng bộ lọc ----
@@ -1130,6 +1120,15 @@ def render_cv():
     if active["intro"]:
         st.write("")
         st.header("1. Giới thiệu cá nhân", anchor="sec-intro")
+        st.markdown(
+            '<div class="cv-banner">'
+            '<div class="cv-banner-eyebrow">Hồ sơ năng lực · Phân tích dữ liệu</div>'
+            f'<div class="cv-banner-name">{html.escape(str(profile.get("full_name", "")))}</div>'
+            f'<div class="cv-banner-title">{html.escape(str(profile.get("job_title", "")))}</div>'
+            f'<div class="cv-banner-meta">{html.escape(_meta)}</div>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
 
         col_img, col_info = st.columns([1, 3])
         with col_img:
@@ -1146,8 +1145,6 @@ def render_cv():
                 )
 
         with col_info:
-            st.markdown(f"## {profile.get('full_name', '')}")
-            st.markdown(f"**{profile.get('job_title', '')}**")
             dob = profile.get("date_of_birth") or profile.get("data_of_birth")  # file gốc ghi "data_of_birth"
             info = []
             if dob:
@@ -1277,7 +1274,7 @@ def render_cv():
         st.write("")
         st.header("3. Thống kê và đánh giá kết quả học tập", anchor="sec-academic")
 
-        st.caption("Phạm vi thống kê lấy theo Bộ lọc dữ liệu ở đầu trang (khoảng thời gian, học kỳ / năm học).")
+        st.caption("Phạm vi thống kê lấy theo Bộ lọc dữ liệu ở thanh bên (khoảng thời gian, học kỳ / năm học).")
         view = acad
 
         if view.empty:
@@ -1619,7 +1616,7 @@ def render_cv():
     if active["skilldev"]:
         st.write("")
         st.header("6. Phân tích mức độ phát triển kỹ năng", anchor="sec-skilldev")
-        st.caption("Theo dõi sự phát triển kỹ năng chuyên môn theo thời gian. Dữ liệu lấy theo Bộ lọc dữ liệu ở đầu trang.")
+        st.caption("Theo dõi sự phát triển kỹ năng chuyên môn theo thời gian. Dữ liệu lấy theo Bộ lọc dữ liệu ở thanh bên.")
 
         if skills.empty:
             st.info("Không có kỹ năng nào trong bộ lọc hiện tại.")
@@ -2144,7 +2141,7 @@ def render_cv():
 
     # Các lựa chọn lọc theo đề bài
     LANGUAGE_OPTIONS = ["Python", "R", "SQL"]
-    TOOL_OPTIONS = ["Pandas", "NumPy", "Excel", "Power BI", "Tableau"]
+    TOOL_OPTIONS = ["Pandas", "NumPy", "Excel", "Power BI", "Tableau", "Streamlit", "Scikit-learn"]
     METHOD_OPTIONS = ["Data Cleaning", "EDA", "Statistical Analysis", "Machine Learning"]
     DATATYPE_OPTIONS = ["Structured Data", "Text Data", "Time Series", "Image Data"]
 
@@ -2156,7 +2153,7 @@ def render_cv():
         "Machine Learning": "Machine Learning",
     }
     # Từ khóa trong cột technologies -> tên phương pháp
-    TECH_TO_METHOD = {"Statistics": "Statistical Analysis"}
+    TECH_TO_METHOD = {"Statistics": "Statistical Analysis", "Machine Learning": "Machine Learning"}
 
     # ------------------------------------------------------------------ #
     # THÔNG TIN BỔ SUNG CHO TỪNG DỰ ÁN
@@ -2202,6 +2199,29 @@ def render_cv():
             "data_types": ["Structured Data", "Time Series"],
             "results": "Báo cáo Power BI phân tích chiến thuật thi đấu và hiệu suất vận hành của các đội đua.",
             "image": None,
+        },
+        "PRJ004": {
+            "dataset_source": "Open-Meteo API (thời tiết hằng ngày từ 01/01/2026) và GitHub vietnamese-provinces-database "
+                              "(ranh giới xã/phường sau 01/07/2025)",
+            "dataset_file": None,
+            "n_records": None,
+            "n_attributes": None,
+            "data_types": ["Structured Data", "Time Series"],
+            "results": "Ứng dụng Streamlit bản đồ choropleth thời tiết theo xã/phường của Hà Nội, có biểu đồ theo ngày "
+                       "và bảng xếp hạng theo nhiệt độ, lượng mưa, sức gió.",
+            "image": None,
+            "demo": "weather",
+        },
+        "PRJ005": {
+            "dataset_source": "Kaggle – House Price (juhibhojani/house-price)",
+            "dataset_file": None,
+            "n_records": 187531,
+            "n_attributes": 21,
+            "data_types": ["Structured Data"],
+            "results": "Random Forest tốt nhất: Accuracy 94,4%, Precision 95,7%, Recall 93,0%, F1 94,4% "
+                       "(Decision Tree: 92,6%; Logistic Regression: 85,7% Accuracy) trên 12.000 mẫu kiểm tra.",
+            "image": None,
+            "demo": "ml",
         },
     }
     NA_TEXT = "_Chưa cập nhật_"
@@ -2283,7 +2303,7 @@ def render_cv():
         st.write("")
         st.header("9. Lọc dự án xử lý dữ liệu theo công nghệ", anchor="sec-filter")
         if proj_df.empty:
-            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở đầu trang.")
+            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở thanh bên.")
         else:
             # ---------------------------- BỘ LỌC ------------------------------- #
             top1, top2 = st.columns([1, 2])
@@ -2450,6 +2470,43 @@ def render_cv():
             "notebook_url": None,
             "colab_url": None,
         },
+        "PRJ004": {
+            "objective": "Quan sát thời tiết của Hà Nội đến từng xã/phường theo địa giới hành chính mới để so sánh "
+                         "nhiệt độ, lượng mưa và sức gió giữa các khu vực và theo thời gian.",
+            "preprocessing": [
+                "Tải danh sách đơn vị hành chính và ranh giới GeoJSON xã/phường mới từ GitHub",
+                "Gộp các xã/phường vào ô lưới 0,1° (~11 km) để giảm số lần gọi API",
+                "Gọi Open-Meteo API theo lô để lấy dữ liệu thời tiết hằng ngày từ 01/01/2026",
+                "Tổng hợp theo chỉ số (trung bình, lớn nhất, nhỏ nhất, tổng mưa, số ngày mưa) cho từng xã/phường",
+            ],
+            "eda": [],
+            "visualizations": ["Bản đồ choropleth theo xã/phường", "Biểu đồ nhiệt độ, lượng mưa theo ngày",
+                               "Bảng xếp hạng xã/phường theo chỉ số"],
+            "remarks": "Dữ liệu thời tiết được lấy trực tiếp từ Internet nên cần kết nối mạng khi mở bản đồ.",
+            "notebook_url": None,
+            "colab_url": None,
+        },
+        "PRJ005": {
+            "objective": "Phân loại căn nhà là giá cao hay giá thấp (so với giá trung vị) từ diện tích, số phòng tắm, "
+                         "ban công, tầng, khu vực, nội thất và hình thức giao dịch; so sánh 3 mô hình học máy.",
+            "preprocessing": [
+                "Quy đổi giá (Lac/Cr) và diện tích sang số; bỏ dòng thiếu giá hoặc diện tích; lọc diện tích 100–10.000 sqft",
+                "Giữ giao dịch Resale và New Property; gom khu vực ít gặp thành 'other' (giữ 15 khu vực nhiều nhất)",
+                "Gán nhãn giá cao (1) nếu giá từ mức trung vị 80 Lac trở lên, ngược lại giá thấp (0)",
+                "Điền giá trị thiếu (trung vị / giá trị phổ biến), chuẩn hoá số, mã hoá One-Hot; chia train/test 80/20",
+            ],
+            "eda": [
+                "Còn 171.966 dòng sau làm sạch (từ 187.531); nhãn cân bằng: giá cao 50,5%, giá thấp 49,5%",
+                "Ở cả 3 mô hình số nhà giá cao bị bỏ sót (FN) lớn hơn số nhà bị gán nhầm giá cao (FP)",
+                "Chỉ dùng diện tích và số phòng tắm thì hai lớp không tách hẳn (độ chính xác 75,8% với SVM, 83,5% với cây)",
+            ],
+            "visualizations": ["Confusion Matrix (heatmap)", "Biểu đồ cột Accuracy / Precision / Recall",
+                               "Decision Boundary: SVM tuyến tính và Decision Tree"],
+            "remarks": "Random Forest cho kết quả tốt nhất, Logistic Regression thấp nhất do quan hệ giữa đặc trưng "
+                       "và giá nhà không tuyến tính.",
+            "notebook_url": None,
+            "colab_url": None,
+        },
     }
 
 
@@ -2547,9 +2604,18 @@ def render_cv():
                     cols = st.columns(2)
                     for c, img in zip(cols, imgs[i : i + 2]):
                         c.image(img, width="stretch")
-            else:
+            elif not extra.get("demo"):
                 st.info(f"Chưa có ảnh biểu đồ. Thêm file `images/{pid}.png` (hoặc `{pid}_1.png`, "
                         f"`{pid}_2.png`...) để hiển thị ở đây.")
+
+            # Dự án có bản demo chạy trực tiếp ngay trong tab này
+            if extra.get("demo") == "ml":
+                st.divider()
+                render_ml()
+            elif extra.get("demo") == "weather":
+                st.divider()
+                if st.toggle("Mở bản đồ thời tiết tương tác (cần Internet)", key=f"demo_toggle_{pid}"):
+                    render_weather()
 
         # 6. Results
         with tabs[5]:
@@ -2586,7 +2652,7 @@ def render_cv():
         st.write("")
         st.header("10. Chi tiết từng dự án phân tích dữ liệu", anchor="sec-detail")
         if proj_df.empty:
-            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở đầu trang.")
+            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở thanh bên.")
         else:
             view_mode = st.radio(
                 "Cách hiển thị chi tiết",
@@ -2685,7 +2751,7 @@ def render_cv():
         # ---- 5.2 Biểu đồ dự án (customdata + hovertemplate) ---- #
         st.subheader("11.2 Biểu đồ dự án")
         if proj_df.empty:
-            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở đầu trang.")
+            st.info("Không có dự án nào khớp Bộ lọc dữ liệu ở thanh bên.")
         else:
             tl = proj_df.copy()
             tl["start_dt"] = pd.to_datetime(tl["start"], format="%d/%m/%Y")
@@ -2718,23 +2784,6 @@ def render_cv():
         st.markdown("[Về đầu trang](#top)")
 
 
-    # ================================================================== #
-    # MỤC 12: BẢN ĐỒ THỜI TIẾT (dự án)
-    # ================================================================== #
-    if active["weather"]:
-        st.write("")
-        render_weather()
-        st.markdown("[Về đầu trang](#top)")
-
-    # ================================================================== #
-    # MỤC 13: ML – GIÁ NHÀ (dự án)
-    # ================================================================== #
-    if active["ml"]:
-        st.write("")
-        render_ml()
-        st.markdown("[Về đầu trang](#top)")
-
-
     # ------------------------------------------------------------------ #
     # CHÂN TRANG
     # ------------------------------------------------------------------ #
@@ -2750,7 +2799,7 @@ def render_cv():
 
 
 # ================================================================== #
-# MỤC 12: BẢN ĐỒ THỜI TIẾT  –  từ app.py (được gọi từ render_cv)
+# DỰ ÁN PRJ004: BẢN ĐỒ THỜI TIẾT  –  từ app.py (hiển thị trong chi tiết dự án)
 # ================================================================== #
 # --------------------------------------------------------------------------
 # CẤU HÌNH
@@ -2768,8 +2817,8 @@ START_DATE = date(2026, 1, 1)
 BATCH_SIZE = 10
 GRID = 10  # gộp các xã/phường vào ô lưới 0,1° (~11 km) để giảm số lần gọi API
 
-DEFAULT_PROVINCE = "Hải Phòng"
-DEFAULT_COMMUNE = "Nguyễn Lương Bằng"
+DEFAULT_PROVINCE = "Hà Nội"
+DEFAULT_COMMUNE = "Đông Anh"
 
 METRICS = {
     "Nhiệt độ trung bình (°C)": dict(col="temperature_2m_mean", agg="mean", unit="°C", scale="RdYlBu_r"),
@@ -3045,12 +3094,12 @@ def make_daily_chart(daily, home_code, home_name):
 
 
 def render_weather():
-    """Mục 12: bản đồ thời tiết theo địa giới hành chính mới."""
+    """Dự án PRJ004: bản đồ thời tiết theo địa giới hành chính mới."""
     if not WEATHER_DEPS_OK:
         st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install requests shapely`")
         return
 
-    st.header("12. Bản đồ thời tiết theo địa giới hành chính mới", anchor="sec-weather")
+    st.subheader("Bản đồ thời tiết Hà Nội theo địa giới hành chính mới")
     st.caption("Ranh giới xã/phường sau 01/07/2025 (hai cấp: tỉnh/thành → xã/phường, không còn quận/huyện) "
                "kết hợp dữ liệu thời tiết từ 01/01/2026 đến hôm qua.")
 
@@ -3245,7 +3294,7 @@ def render_weather():
 
 
 # ================================================================== #
-# MỤC 13: TRỰC QUAN HÓA MÔ HÌNH ML – GIÁ NHÀ  –  từ chart_lab_8.py (được gọi từ render_cv)
+# DỰ ÁN PRJ005: TRỰC QUAN HÓA MÔ HÌNH ML – GIÁ NHÀ  –  từ chart_lab_8.py (hiển thị trong chi tiết dự án)
 # ================================================================== #
 # Toàn bộ kết quả (ma trận nhầm lẫn, chỉ số, vùng quyết định) đã được TÍNH TRƯỚC bằng scikit-learn trên file
 # house_prices.csv rồi đưa vào biến ML_RESULTS bên dưới, nên ứng dụng chạy tức thì, không cần file CSV
@@ -3788,7 +3837,7 @@ def ml_metrics(m):
 
 
 def render_ml():
-    """Mục 13: trực quan hóa mô hình học máy trên dữ liệu giá nhà (kết quả đã tính trước)."""
+    """Dự án PRJ005: trực quan hóa mô hình học máy trên dữ liệu giá nhà (kết quả đã tính trước)."""
     if not ML_DEPS_OK:
         st.error("Ứng dụng này cần thêm thư viện. Cài bằng lệnh: `pip install matplotlib`")
         return
@@ -3796,7 +3845,7 @@ def render_ml():
     R = ML_RESULTS
     M = R["models"]
 
-    st.header("13. Trực quan hóa mô hình học máy - Dữ liệu giá nhà", anchor="sec-ml")
+    st.subheader("Trực quan hóa mô hình học máy - Dữ liệu giá nhà")
     st.caption("Bài toán: phân loại căn nhà **Giá cao (1)** / **Giá thấp (0)** so với giá trung vị. "
                "Biểu đồ theo Slide 8: Confusion Matrix, Accuracy/Precision/Recall, Decision Boundary.")
 
