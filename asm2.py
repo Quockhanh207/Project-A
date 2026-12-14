@@ -1330,7 +1330,7 @@ def render_cv():
                               "%{customdata[0]}<extra></extra>"))
             fig_line.add_trace(go.Scatter(
                 x=sem_df["semester"], y=sem_df["cum"], mode="lines+markers", name="GPA tích lũy",
-                line=dict(color=GOLD, width=2, dash="dash"), marker=dict(size=7),
+                line=dict(color=RED, width=2, dash="dash"), marker=dict(size=7),
                 hovertemplate="<b>%{x}</b><br>GPA tích lũy: <b>%{y:.2f}</b><extra></extra>"))
             fig_line.update_layout(title=dict(text="Xu hướng GPA theo thời gian", x=0), height=380,
                                    yaxis=dict(range=[0, 4.4], title="GPA (thang 4)"),
